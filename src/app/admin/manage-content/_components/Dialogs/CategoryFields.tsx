@@ -89,7 +89,7 @@ export default function CategoryFields({
           />
           <Label htmlFor="category-active" className="flex cursor-pointer items-center gap-3 font-semibold">
             <span aria-hidden="true" className={`relative h-6 w-11 rounded-full transition-colors ${isActive ? "bg-brand-green" : "bg-slate-300"}`}>
-              <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${isActive ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+              <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${isActive ? "translate-x-5.5" : "translate-x-0.5"}`} />
             </span>
             Visibilité <span className="font-normal">{isActive ? "Active" : "Désactivée"}</span>
           </Label>

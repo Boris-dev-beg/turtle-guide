@@ -77,21 +77,21 @@ export default function CategoryTable({
               key={category.id}
               className="transition-colors hover:bg-muted/40"
             >
-              <td className="border-r border-border px-3 py-3 font-semibold text-brand-ink sm:px-4">
+              <td className="border-r border-border px-3 py-3 font-semibold text-brand-ink sm:px-4 text-sm">
                 {category.name}
               </td>
-              <td className="border-r border-border px-3 py-3 font-mono text-xs text-brand-ink-muted sm:px-4">
+              <td className="border-r border-border px-3 py-3 font-mono text-brand-ink-muted sm:px-4  text-sm">
                 {category.slug}
               </td>
-              <td className="max-w-96 border-r border-border px-3 py-3 text-brand-ink-muted sm:px-4">
+              <td className="max-w-96 border-r border-border px-3 py-3 text-brand-ink-muted sm:px-4  text-sm">
                 <span className="line-clamp-2">{category.description}</span>
               </td>
-              <td className="border-r border-border px-3 py-3 text-center font-semibold tabular-nums text-brand-ink sm:px-4">
+              <td className="border-r border-border px-3 py-3 text-center font-semibold tabular-nums text-brand-ink sm:px-4  text-sm">
                 {formatCount(category._count.procedures)}
               </td>
               <td className="border-r border-border px-3 py-3 sm:px-4">
                 <span
-                  className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${category.isActive ? "bg-emerald-100 text-emerald-800" : "bg-muted text-brand-ink-muted"}`}
+                  className={`inline-flex rounded-sm px-2.5 py-1 text-sm font-semibold ${category.isActive ? "bg-emerald-100 text-emerald-800" : "bg-muted text-brand-ink-muted"}`}
                 >
                   {category.isActive ? "Active" : "Inactive"}
                 </span>
