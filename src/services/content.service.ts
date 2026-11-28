@@ -51,7 +51,7 @@ export async function getcontentData(): Promise<ContentMetric> {
         label: "Démarches & étapes",
         value: totalProcess,
         subLabel: "Démarches identifiées et leurs étapes ordonnées",
-        href: "/admin/manage-content?tab=processes",
+        href: "/admin/manage-content/processes&step",
       },
       {
         key: "file",

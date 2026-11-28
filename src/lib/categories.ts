@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AdminAuthorizationError, requireAdmin } from "@/lib/admin/require-admin";
 import {
   CategoryServiceError,
   categoriesServices,
 } from "@/services/categories.service";
 import type { CategoryInput } from "@/lib/schemas/category.schema";
+import { getAuthorizedUser } from "./AuthorizedUser";
 
 export async function getAll() {
   return categoriesServices.getAll();
@@ -71,15 +71,6 @@ export async function deleteCategory(id: string) {
     return { success: true, message: "La catégorie a été supprimée." };
   } catch (error) {
     return { success: false, message: categoryErrorMessage(error) };
-  }
-}
-
-async function getAuthorizedUser() {
-  try {
-    return (await requireAdmin()).session.user;
-  } catch (error) {
-    if (error instanceof AdminAuthorizationError) return null;
-    throw error;
   }
 }
 

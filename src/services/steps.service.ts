@@ -20,4 +20,14 @@ export const stepServices = {
       orderBy: { title: "asc" },
     });
   },
+
+  // ! Getting All processes with their step
+  async getAllForAdmin() {
+    return prisma.process.findMany({
+      include: {
+        _count: { select: { steps: true } },
+      },
+      orderBy: { title: "asc" },
+    });
+  },
 };

@@ -46,29 +46,29 @@ export const proceduresServices = {
 
   async create(input: ProcedureInput, actor: { id: string; name: string }) {
     return prisma.$transaction(async (transaction) => {
-        const category = await transaction.category.findUnique({
-          where: { id: input.categoryId },
-          select: { id: true },
-        });
-        if (!category) {
-          throw new ProcedureServiceError(
-            "La catégorie choisie n'existe plus.",
-            "INVALID_INPUT",
-          );
-        }
-        const procedure = await transaction.procedure.create({ data: input });
-        await transaction.adminContentActivity.create({
-          data: {
-            action: "CREATE",
-            entityType: "procedure",
-            entityId: procedure.id,
-            entityName: procedure.title,
-            summary: "Procédure créée",
-            actorId: actor.id,
-            actorName: actor.name,
-          },
-        });
-        return procedure;
+      const category = await transaction.category.findUnique({
+        where: { id: input.categoryId },
+        select: { id: true },
+      });
+      if (!category) {
+        throw new ProcedureServiceError(
+          "La catégorie choisie n'existe plus.",
+          "INVALID_INPUT",
+        );
+      }
+      const procedure = await transaction.procedure.create({ data: input });
+      await transaction.adminContentActivity.create({
+        data: {
+          action: "CREATE",
+          entityType: "procedure",
+          entityId: procedure.id,
+          entityName: procedure.title,
+          summary: "Procédure créée",
+          actorId: actor.id,
+          actorName: actor.name,
+        },
+      });
+      return procedure;
     });
   },
 

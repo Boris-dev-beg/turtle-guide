@@ -3,7 +3,7 @@ import { ProcedureServiceError, proceduresServices } from "@/services/procedure.
 import { categoriesServices } from "@/services/categories.service";
 import { revalidatePath } from "next/cache";
 import type { ProcedureInput } from "./schemas/procedure.schema";
-import { AdminAuthorizationError, requireAdmin } from "@/lib/admin/require-admin";
+import { getAuthorizedUser } from "./AuthorizedUser";
 
 export async function getAllProcedures() {
     return await proceduresServices.getAll()
@@ -84,14 +84,6 @@ export async function deleteProcedure(id: string) {
   }
 }
 
-async function getAuthorizedUser() {
-  try {
-    return (await requireAdmin()).session.user;
-  } catch (error) {
-    if (error instanceof AdminAuthorizationError) return null;
-    throw error;
-  }
-}
 
 function revalidateProcedureRoutes() {
   revalidatePath("/admin/manage-content");
