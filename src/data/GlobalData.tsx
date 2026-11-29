@@ -177,10 +177,10 @@ export const LinksDashboard = [
         label: "Démarches et étapes",
         href: "/admin/manage-content/processes&step",
       },
-      { label: "Documents", href: "/admin/manage-content?tab=documents" },
+      { label: "Documents", href: "/admin/manage-content/documents" },
       {
         label: "Contrôle du contenu",
-        href: "/admin/manage-content?tab=quality",
+        href: "/admin/manage-content/quality",
       },
     ],
   },

@@ -58,7 +58,7 @@ export async function getcontentData(): Promise<ContentMetric> {
         label: "Documents",
         value: totalDocuments,
         subLabel: "Modéles d'aide et leurs fichiers PDF",
-        href: "/admin/manage-content?tab=documents",
+        href: "/admin/manage-content/documents",
       },
     ],
     RecentActivities,
