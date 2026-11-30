@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { FileText, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAdminDocuments } from "@/hooks/useAdminDocuments";
 import DocumentFormDialog, {
@@ -78,13 +77,13 @@ export default function DocumentsManager({
             ensuite aux étapes.
           </p>
         </div>
-        <Button
+        <button
           onClick={() => openForm(null)}
-          className="bg-brand-green text-white hover:bg-brand-green-dark"
+          className="btn rounded-md p-3 bg-brand-green text-white text-base hover:bg-brand-green-dark"
         >
-          <Plus className="mr-2 size-4" />
+          <Plus className="mr-2 size-6" />
           Nouveau document
-        </Button>
+        </button>
       </div>
       {notice && (
         <div
