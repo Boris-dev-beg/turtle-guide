@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpDown } from "lucide-react";
 import type { AdminProcedureRow, ProcedureSortKey } from "@/types/type";
+import ButtonsAction from "../common/ButtonsAction";
 
 function formatCount(value: number) {
   return new Intl.NumberFormat("fr-FR").format(value);
@@ -97,28 +97,10 @@ export default function ProcedureTable({
                 </span>
               </td>
               <td className="px-3 py-3 text-right sm:px-4">
-                <div className="inline-flex items-center gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(procedure)}
-                    className="gap-1.5 text-base cursor-pointer text-brand-green hover:text-brand-green-dark"
-                  >
-                    <Pencil className="size-5" aria-hidden="true" />
-                    Modifier
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Supprimer ${procedure.title}`}
-                    onClick={() => onDelete(procedure)}
-                    className="text-brand-ink-muted cursor-pointer hover:bg-brand-danger-bg hover:text-brand-danger"
-                  >
-                    <Trash2 className="size-5" aria-hidden="true" />
-                  </Button>
-                </div>
+                <ButtonsAction
+                  onClickEdit={() => onEdit(procedure)}
+                  onClickRemove={() => onDelete(procedure)}
+                />
               </td>
             </tr>
           ))}

@@ -18,7 +18,10 @@ export default async function page() {
   }
 
   const processes = result.processes;
-  const stepCount = processes.reduce((count: number, process: AdminProcessRow) => count + process.steps.length, 0);
+  const stepCount = processes.reduce(
+    (count: number, process: AdminProcessRow) => count + process.steps.length,
+    0,
+  );
   return (
     <SectionLayout
       title="Démarches et étapes"
@@ -26,11 +29,15 @@ export default async function page() {
       action={
         <span className="hidden items-center gap-2 text-base text-brand-ink-muted sm:inline-flex">
           <Files className="size-5" strokeWidth={2} aria-hidden="true" />
-          {processes.length} démarche{processes.length === 1 ? "" : "s"} · {stepCount} étape{stepCount === 1 ? "" : "s"}
+          {processes.length} démarche{processes.length === 1 ? "" : "s"} ·{" "}
+          {stepCount} étape{stepCount === 1 ? "" : "s"}
         </span>
       }
     >
-      <ProcessesAndStepsManager processes={processes} options={result.options} />
+      <ProcessesAndStepsManager
+        processes={processes}
+        options={result.options}
+      />
     </SectionLayout>
   );
 }

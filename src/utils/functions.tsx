@@ -69,6 +69,10 @@ export function formatDate(value: string) {
   }).format(new Date(`${value}T12:00:00`));
 }
 
+export function formatCount(value: number) {
+  return new Intl.NumberFormat("fr-FR").format(value);
+}
+
 export function getPurpose(answers: { question: string; answer: string }[]) {
   return answers.find(({ question }) =>
     /usage|utilisation|motif|pour quel/i.test(question),

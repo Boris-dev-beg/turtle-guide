@@ -1,3 +1,4 @@
+import { AdminProcessRow } from "@/lib/schemas/process-step.schema";
 import { metricPresentation } from "../_components/Cards/ContentCard";
 import { metricPresentationDashboard } from "../_components/Cards/MetricCards";
 
@@ -63,3 +64,8 @@ export type AdminDashboardData = {
   topCities: DashboardBreakdownItem[];
   recentActivity: DashboardActivity[];
 };
+
+export type EditableStep = AdminProcessRow["steps"][number];
+export type DeleteTarget =
+  | { type: "process"; id: string; name: string }
+  | { type: "step"; id: string; name: string; processTitle: string };
