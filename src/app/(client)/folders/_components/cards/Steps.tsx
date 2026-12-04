@@ -36,7 +36,6 @@ export function ProcesSteps({
   // ! Functions
 
   // ! Render
-  console.log("Documents:", process?.steps);
   return (
     <div>
       <CardHeader className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
@@ -80,7 +79,7 @@ export function ProcesSteps({
                   {/* Digit */}
 
                   <div
-                    className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-base font-bold ${
+                    className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-lg font-bold ${
                       isCompleted
                         ? "border-primary bg-brand-green-soft text-brand-green"
                         : "border-border bg-card text-brand-ink-muted"
@@ -95,11 +94,11 @@ export function ProcesSteps({
 
                   {/* Content */}
 
-                  <div className="min-w-0 flex-1 pb-7">
+                  <div className="min-w-0 flex-1 pb-7 space-y-2">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base sm:text-lg font-semibold text-brand-ink">
+                          <h3 className="text-lg font-semibold text-brand-ink">
                             {step.title}
                           </h3>
                         </div>
@@ -138,9 +137,9 @@ export function ProcesSteps({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Localiser ${coveringUnit.name} sur Google Maps`}
-                                className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-border bg-card px-3 font-medium text-brand-green transition-colors hover:bg-brand-green-soft"
+                                className="btn btn-outline bg-card px-3 py-2 text-brand-green hover:bg-brand-green-soft"
                               >
-                                <MapPin className="size-4" aria-hidden="true" />
+                                <MapPin className="size-5" aria-hidden="true" />
                                 Localiser
                               </a>
                             </span>
@@ -160,14 +159,13 @@ export function ProcesSteps({
 
                     {/* Step's Documents */}
 
-                    {/* Chaque lien transporte le dossier source pour contextualiser une éventuelle lettre personnalisée. */}
                     {step.documents.map((document) => (
                       <Link
                         key={document.id}
                         href={`/documents/${document.id}?folderId=${encodeURIComponent(folderId)}&from=${encodeURIComponent(`/folders/${folderId}`)}`}
-                        className="flex items-start gap-3 rounded-lg border border-brand-green/30 bg-brand-green-soft p-3 transition-colors hover:border-brand-green"
+                        className="flex items-start gap-3 rounded-xs border border-brand-green/30 bg-brand-green-soft p-3 transition-colors hover:border-brand-green group"
                       >
-                        <FileText className="mt-0.5 size-6 shrink-0 text-brand-green" />
+                        <FileText className="mt-0.5 size-6 shrink-0 text-brand-green sm:flex hidden" />
                         <div className="min-w-0 flex-1">
                           <p className="text-base font-medium text-brand-ink">
                             {document.name}
@@ -177,7 +175,7 @@ export function ProcesSteps({
                               {document.legalWarning}
                             </p>
                           )}
-                          <p className="mt-2 text-sm font-medium text-brand-green">
+                          <p className="mt-2 text-sm font-medium text-brand-green group-hover:underline">
                             Voir le document
                           </p>
                         </div>
@@ -191,7 +189,7 @@ export function ProcesSteps({
                         {step.fraudAlerts.map((alert) => (
                           <div
                             key={alert.id}
-                            className="flex gap-3 rounded-lg border border-brand-yellow/30 bg-brand-yellow-bg p-3"
+                            className="flex gap-3 rounded-xs border border-brand-yellow/30 bg-brand-yellow-bg p-3"
                           >
                             <ShieldAlert className="mt-0.5 size-6 shrink-0 text-brand-yellow" />
 
@@ -211,7 +209,7 @@ export function ProcesSteps({
 
                     <Link
                       href={`/fraud-report?stepId=${encodeURIComponent(step.id)}`}
-                      className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-sm border border-border px-3 text-sm font-medium text-brand-ink transition-colors hover:bg-muted"
+                      className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xs border border-border px-3 text-sm font-medium text-brand-ink transition-colors hover:bg-muted"
                     >
                       <ShieldAlert className="size-4 text-brand-alert" aria-hidden="true" />
                       Signaler une fraude liée à cette étape
@@ -235,7 +233,7 @@ export function DiagnosticIncomplete({
   diagnosticComplete: boolean;
 }) {
   return (
-    <div className="mb-6 rounded-sm border border-brand-green/10 bg-brand-green-soft/20 p-5 sm:p-6">
+    <div className="mb-6 rounded-xs border border-brand-green/10 bg-brand-green-soft/20 p-5 sm:p-6">
       <div className="flex flex-col gap-5 items-center justify-between">
         <div className="min-w-0">
           <h2 className="font-display text-xl font-semibold text-brand-ink text-center md:text-2xl">
@@ -255,7 +253,7 @@ export function DiagnosticIncomplete({
           <button
             type="button"
             onClick={onResume}
-            className="btn btn-primary rounded-sm py-3 text-base shrink-0"
+            className="btn btn-primary rounded-xs py-3 text-base shrink-0"
           >
             Reprendre le diagnostic
             <ArrowRight className="size-4" />

@@ -83,6 +83,16 @@ export default function FolderDetailsPage({
     router.push("/diagnostic");
   };
 
+  const seeDetails = () =>{
+    if(folder.process?.steps){
+      setWantToSeeDetails.bind(null, true)
+    }else{
+      toast.info("Impossible de voir les details", {
+        description: "Terminez votre dossier pour voir les                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 "
+      });
+    }
+  }
+
   // ? Restart Folder
   const handleRestartDiagnostic = async () => {
     try {
@@ -261,18 +271,18 @@ export default function FolderDetailsPage({
 
           {showAnswers && <DiagnosticAnswers answers={folder.answers} />}
           {/* Infos */}
-          <div className="flex items-center justify-between rounded-sm border border-border bg-card p-5">
+          <div className="flex items-center justify-between rounded-xs border border-border bg-card p-5">
             <h2 className="text-lg font-semibold text-brand-ink">
               Informations sur la démarche
             </h2>
 
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={setWantToSeeDetails.bind(null, true)}
+            <button
+            className="btn btn-outline"
+            type="button"
+              onClick={seeDetails}
             >
               Voir les détails
-            </Button>
+            </button>
           </div>
 
           {folder.process?.steps && wantToSeeDetails && (

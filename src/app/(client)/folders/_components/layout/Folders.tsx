@@ -15,6 +15,7 @@ export default function Folders({ userId }: { userId: string }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
 
+  // ! Functions
   const visibleFolders = useMemo(() => {
     if (!folders) return [];
 
@@ -23,8 +24,8 @@ export default function Folders({ userId }: { userId: string }) {
     return folders.filter((folder) => {
       const matchesStatus =
         statusFilter === "all" ||
-        (statusFilter === "active" &&
-          (folder.status === "CREATED" || folder.status === "PENDING")) ||
+        (statusFilter === "created" && folder.status === "CREATED") ||
+        (statusFilter === "active" && folder.status === "PENDING") ||
         (statusFilter === "finished" &&
           (folder.status === "ENDED" || folder.status === "CLOSED"));
 
@@ -40,7 +41,6 @@ export default function Folders({ userId }: { userId: string }) {
     });
   }, [folders, search, statusFilter]);
 
-  // ! Functions
 
   // ! Render
   return (
@@ -62,32 +62,41 @@ export default function Folders({ userId }: { userId: string }) {
         <div className="space-y-1">
           <p>Filtrez vos dossiers par statut</p>
           <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-            <TabsList className="h-12! rounded-sm border border-border bg-card p-2">
+            <TabsList className="h-12! rounded-xs border border-border bg-card p-2">
               <TabsTrigger
                 value="all"
-                className="rounded-sm px-4 text-base h-8"
+                className="rounded-xs px-4 text-base h-8"
               >
                 Tous ({folders ? folders.length : 0})
               </TabsTrigger>
 
               <TabsTrigger
+                value="created"
+                className="rounded-xs px-4 text-base h-8"
+              >
+                Créés (
+                {folders
+                  ? folders.filter((folder) => folder.status === "CREATED")
+                      .length
+                  : 0}
+                )
+              </TabsTrigger>
+
+              <TabsTrigger
                 value="active"
-                className="rounded-sm px-4 text-base h-8"
+                className="rounded-xs px-4 text-base h-8"
               >
                 En cours (
                 {folders
-                  ? folders.filter(
-                      (folder) =>
-                        folder.status === "CREATED" ||
-                        folder.status === "PENDING",
-                    ).length
+                  ? folders.filter((folder) => folder.status === "PENDING")
+                      .length
                   : 0}
                 )
               </TabsTrigger>
 
               <TabsTrigger
                 value="finished"
-                className="rounded-sm px-4 text-base h-8"
+                className="rounded-xs px-4 text-base h-8"
               >
                 Terminés (
                 {folders
@@ -109,7 +118,7 @@ export default function Folders({ userId }: { userId: string }) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Rechercher un dossier..."
-            className="h-10 bg-card pl-9 text-base! rounded-sm"
+            className="h-10 bg-card pl-9 text-base! rounded-xs"
           />
         </div>
       </div>
@@ -143,7 +152,7 @@ export default function Folders({ userId }: { userId: string }) {
         {/* CTA */}
         <Link
           href="/categories"
-          className="rounded-sm gap-2 bg-card text-sm md:text-base btn btn-outline py-3 px-5 cursor-pointer"
+          className="gap-2 bg-card text-sm md:text-base btn btn-outline py-3 px-5 cursor-pointer"
         >
           Nouveau dossier
           <Plus className="size-5 transition-transform group-hover:translate-x-0.5" />
@@ -155,7 +164,7 @@ export default function Folders({ userId }: { userId: string }) {
 
 function EmptyFilteredFolders() {
   return (
-    <div className="rounded-sm border border-border bg-card px-6 py-12 text-center">
+    <div className="rounded-xs border border-border bg-card px-6 py-12 text-center">
       <h2 className="font-display text-2xl text-brand-ink">
         Aucun dossier ne correspond à votre recherche
       </h2>

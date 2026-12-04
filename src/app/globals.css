@@ -247,7 +247,7 @@
   }
 
   .btn-outline {
-    @apply border border-border bg-card text-foreground hover:bg-muted hover:border-brand-green-light/40;
+    @apply border-2 border-border bg-card text-foreground hover:bg-muted hover:border-brand-green-light/40;
   }
 
   /* ! ---- DESTRUCTIVE ---- */
@@ -262,7 +262,7 @@
   /* ! ---- CARDS ---- */
 
   .turtle-card {
-    @apply flex flex-row items-start gap-4 rounded-sm border border-border bg-card;
+    @apply flex flex-row items-start gap-4 rounded-xs border border-border bg-card;
   }
 
   .turtle-category-card{

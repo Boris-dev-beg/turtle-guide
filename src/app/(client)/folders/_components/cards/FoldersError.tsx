@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { AlertCircle, RefreshCw } from "lucide-react";
 
 type FolderErrorProps = {
@@ -22,15 +21,14 @@ export function FoldersError({ onRetry }: FolderErrorProps) {
       </p>
 
       {onRetry && (
-        <Button
-          variant="outline"
+        <button
           type="button"
           onClick={onRetry}
-          className="btn btn-outline text-base mt-5 rounded-xs px-6 py-5"
+          className="btn btn-outline text-base mt-5 px-6 py-5"
         >
           <RefreshCw className="size-5" />
           Réessayer
-        </Button>
+        </button>
       )}
     </div>
   );

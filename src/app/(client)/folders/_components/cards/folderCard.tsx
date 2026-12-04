@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  ArrowRight,
   BriefcaseBusiness,
   CheckCircle2,
   Clock3,
@@ -13,6 +12,7 @@ import { FolderListType } from "../../types/types";
 import { Badge } from "@/components/ui/badge";
 import { FolderStatus } from "@/generated/prisma/enums";
 import Link from "next/link";
+import { ActionButton } from "../ui/FolderButtons";
 
 const formatDate = (date: Date) => {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -71,22 +71,16 @@ function FolderStatusBadge({ status }: { status: FolderStatus }) {
 }
 
 export function FolderCard({ folder }: { folder: FolderListType }) {
-  const actionLabel =
-    folder.status === "CREATED"
-      ? "Continuer le diagnostic"
-      : folder.status === "PENDING"
-        ? "Consulter le dossier"
-        : "Voir le dossier";
 
   return (
     <Link href={`/folders/${folder.id}`}>
-      <Card className="group relative rounded-sm border-2 border-border bg-card shadow-none transition-colors hover:border-brand-green-light/40">
+      <Card className="group relative rounded-xs border border-border bg-card shadow-none transition-colors hover:border-brand-green-light/40">
         <CardContent className="p-4 sm:p-5">
           <div className="flex flex-col gap-5 md:flex-row md:items-center sm:justify-between">
             {/* Folder's Information */}
             <div className="flex flex-col md:flex-row min-w-0 gap-4">
               <div className="hidden sm:flex size-12 shrink-0 items-center justify-center rounded-sm bg-brand-yellow-bg text-brand-ink">
-                <BriefcaseBusiness className="size-6" />
+                <BriefcaseBusiness className="size-8" />
               </div>
 
               <div className="min-w-0">
@@ -115,10 +109,7 @@ export function FolderCard({ folder }: { folder: FolderListType }) {
             </div>
 
             {/* Action */}
-            <span className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-sm border border-brand-green px-3 text-base font-semibold text-brand-green transition-colors duration-300 group-hover:bg-brand-green group-hover:text-primary-foreground">
-              {actionLabel}
-              <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
-            </span>
+            <ActionButton />
           </div>
         </CardContent>
       </Card>
@@ -128,7 +119,7 @@ export function FolderCard({ folder }: { folder: FolderListType }) {
 
 export function EmptyFolders() {
   return (
-    <div className="flex min-h-90 flex-col items-center justify-center rounded-sm border border-border border-l-4 border-l-brand-yellow bg-card px-6 py-12 text-center">
+    <div className="flex min-h-90 flex-col items-center justify-center rounded-xs border border-border border-l-4 border-l-brand-yellow bg-card px-6 py-12 text-center">
       <div className="mb-5 flex size-14 items-center justify-center rounded-sm bg-brand-yellow-bg">
         <FolderPlus className="size-8 text-brand-ink" strokeWidth={1.8} />
       </div>
