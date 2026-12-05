@@ -25,11 +25,13 @@ export default function PersonalizationForm({
   docId,
   folderId,
   requiresFiliation,
+  openPayment,
 }: {
   docId: string;
   folderId: string;
   requiresFiliation: boolean;
   setCustomizationOpen: (val: boolean) => void;
+  openPayment: () => void;
   customizationOpen: boolean;
 }) {
   // ! State pour suivre l'étape actuelle du formulaire de personnalisation.
@@ -79,6 +81,7 @@ export default function PersonalizationForm({
         throw new Error(result?.error ?? "La génération du PDF a échoué.");
       }
 
+      openPayment();
       // ! La réponse est le fichier PDF binaire généré par l'API, téléchargé sans navigation.
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

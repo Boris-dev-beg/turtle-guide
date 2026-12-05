@@ -74,6 +74,7 @@ export function DocumentCTAs({
       <PersonalizationForm
         docId={document.id}
         folderId={folderId ?? ""}
+        openPayment={openPayment}
         requiresFiliation={/casier judiciaire/i.test(document.name)}
         customizationOpen={customizationOpen}
         setCustomizationOpen={setCustomizationOpen}

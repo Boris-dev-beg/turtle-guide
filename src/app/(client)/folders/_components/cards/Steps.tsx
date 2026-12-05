@@ -253,7 +253,7 @@ export function DiagnosticIncomplete({
           <button
             type="button"
             onClick={onResume}
-            className="btn btn-primary rounded-xs py-3 text-base shrink-0"
+            className="btn btn-primary py-3 text-base shrink-0"
           >
             Reprendre le diagnostic
             <ArrowRight className="size-4" />

@@ -17,10 +17,10 @@ export async function startDocumentPurchase(input: unknown) {
   const { documentId, method } = checkoutRequestSchema.parse(input);
   const session = await requireSession(`/documents/${documentId}`);
 
-  // Vérifie les secrets KPay avant de créer une commande incomplète en base.
+  // ? Vérifie les secrets KPay avant de créer une commande incomplète en base.
   const kpayCredentials = method === "kpay" ? getKpayCredentials() : undefined;
 
-  // Détermine l'URL de retour depuis la configuration serveur, jamais depuis le navigateur.
+  // ? Détermine l'URL de retour depuis la configuration serveur.
   let appUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!appUrl && process.env.VERCEL_URL) {
     appUrl = `https://${process.env.VERCEL_URL}`;
@@ -55,7 +55,7 @@ export async function startDocumentPurchase(input: unknown) {
     }
   }
 
-  // Stripe n'est chargé que pour la méthode carte, afin que KPay reste autonome.
+  // ? Stripe n'est chargé que pour la méthode carte, afin que KPay reste autonome.
   const { stripe } = await import("@/lib/payment/stripe");
   try {
     const checkout = await stripe.checkout.sessions.create({

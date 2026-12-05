@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
     .map(({ question, answer }) => `${question} : ${answer}`)
     .join(" ; ");
   const filiation = isCriminalRecord
-    ? `, enfant de ${escapeHtml(data.fatherName)} et de ${escapeHtml(data.motherName)}`
+    ? ` enfant de ${escapeHtml(data.fatherName)} et de ${escapeHtml(data.motherName)}`
     : "";
 
   // ? Le HTML définit la mise en page de la lettre; toutes les valeurs dynamiques sont échappées ci-dessus.
@@ -124,8 +124,8 @@ export async function POST(req: NextRequest) {
           .subject { margin: 22px 0; font-weight: 700; }
           p { margin: 16px 0; text-align: justify; }
           .signature { margin: 48px 0 0 auto; width: 42%; text-align: center; }
-          .signature-line { margin-top: 58px; border-top: 1px solid #53675f; padding-top: 8px; }
-          .notice { margin-top: 44px; border-top: 1px solid #c8d6cf; padding-top: 10px; color: #63736d; font: 9pt/1.45 Arial, sans-serif; }
+          .signature-line { margin-top: 30px; border-top: 1px solid #53675f; padding-top: 8px; }
+          .notice { margin-top: 40px; border-top: 1px solid #c8d6cf; padding-top: 10px; color: #63736d; font: 9pt/1.45 Arial, sans-serif; }
         </style>
       </head>
       <body>

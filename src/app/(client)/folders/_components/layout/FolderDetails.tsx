@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFolder } from "@/hooks/useFolder";
 import { FolderDetailsLoading } from "../cards/FoldersLoading";
@@ -88,7 +87,7 @@ export default function FolderDetailsPage({
       setWantToSeeDetails.bind(null, true)
     }else{
       toast.info("Impossible de voir les details", {
-        description: "Terminez votre dossier pour voir les                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 "
+        description: "Terminez votre dossier pour voir les détails"
       });
     }
   }
@@ -317,13 +316,13 @@ export default function FolderDetailsPage({
                     "Répondez à cette question pour continuer votre démarche."}
                 </p>
 
-                <Button
+                <button
                   onClick={openDiagnostic}
                   className="btn btn-primary mt-4 w-full justify-between text-base rounded-sm p-5"
                 >
                   Continuer le diagnostic
                   <ArrowRight className="size-5" />
-                </Button>
+                </button>
               </CardContent>
             </Card>
           )}

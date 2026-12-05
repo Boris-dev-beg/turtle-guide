@@ -17,8 +17,8 @@ export function GreatToKnow() {
 
 export function HelpBox() {
   return (
-    <div className="hidden md:flex flex-col items-start gap-3 rounded-sm border border-border border-l-4 border-l-brand-yellow bg-card p-4 mt-auto">
-      <span className="rounded-sm bg-brand-yellow-bg p-2.5 text-brand-ink">
+    <div className="hidden md:flex flex-col items-start gap-3 rounded-sm border-2 border-brand-yellow bg-brand-yellow/5 p-4 mt-auto">
+      <span className="rounded-sm bg-brand-yellow/50 p-2.5 text-brand-ink">
         <Headset className="size-5" />
       </span>
       <div>
