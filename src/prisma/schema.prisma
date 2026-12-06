@@ -45,6 +45,7 @@ model User {
   administrator Administrator?
 
   adminContentActivities AdminContentActivity[]
+  personalizedDocuments  PersonalizedDocument[]
 
   folders           Folder[]
   donations         Donation[]
@@ -265,8 +266,9 @@ model Document {
   contentUrl String
   sourceUrl  String?
 
-  purchases DocumentPurchase[]
-  steps     Step[]
+  purchases             DocumentPurchase[]
+  personalizedDocuments PersonalizedDocument[]
+  steps                 Step[]
 
   @@map("documents")
 }
@@ -284,9 +286,33 @@ model DocumentPurchase {
 
   transactions Transaction[]
 
+  personalizedDocumentId String?               @unique
+  personalizedDocument   PersonalizedDocument? @relation(fields: [personalizedDocumentId], references: [id], onDelete: SetNull)
+
   @@index([userId])
   @@index([documentId])
   @@map("document_purchases")
+}
+
+model PersonalizedDocument {
+  id             String   @id @default(cuid())
+  imageKitFileId String   @unique
+  imageKitUrl    String
+  createdAt      DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  folderId String
+
+  purchase DocumentPurchase?
+
+  @@index([userId, documentId, createdAt])
+  @@index([folderId])
+  @@map("personalized_documents")
 }
 
 model Transaction {
