@@ -29,7 +29,9 @@ export class AdminInvitationServiceError extends Error {
 }
 
 /** Convertit un code métier en message français destiné à l'interface d'administration. */
-function adminInvitationErrorMessage(code: AdminInvitationServiceError["code"]) {
+function adminInvitationErrorMessage(
+  code: AdminInvitationServiceError["code"],
+) {
   const messages: Record<AdminInvitationServiceError["code"], string> = {
     NOT_ADMIN: "Accès administrateur requis.",
     ALREADY_ADMIN: "Cette personne est déjà administratrice.",
@@ -38,11 +40,14 @@ function adminInvitationErrorMessage(code: AdminInvitationServiceError["code"]) 
     INVITATION_EXPIRED: "Cette invitation a expiré.",
     INVITATION_USED: "Cette invitation a déjà été utilisée.",
     EMAIL_MISMATCH: "Cette invitation est destinée à une autre adresse.",
-    EMAIL_UNVERIFIED: "Vérifiez votre adresse e-mail avant d'accepter l'invitation.",
-    SELF_REMOVAL: "Vous ne pouvez pas retirer votre propre accès administrateur.",
+    EMAIL_UNVERIFIED:
+      "Vérifiez votre adresse e-mail avant d'accepter l'invitation.",
+    SELF_REMOVAL:
+      "Vous ne pouvez pas retirer votre propre accès administrateur.",
     LAST_ADMIN: "Le dernier administrateur ne peut pas être retiré.",
     ADMIN_NOT_FOUND: "Administrateur introuvable.",
-    CONCURRENT_CHANGE: "Les administrateurs ont changé pendant cette action. Réessayez.",
+    CONCURRENT_CHANGE:
+      "Les administrateurs ont changé pendant cette action. Réessayez.",
   };
   return messages[code];
 }
@@ -62,6 +67,7 @@ export async function createAdministratorInvitation({
   tokenHash: string;
   inviterId: string;
 }) {
+  const normalizedEmail = email.trim().toLowerCase();
   const now = new Date();
 
   try {
@@ -69,12 +75,14 @@ export async function createAdministratorInvitation({
       async (transaction) => {
         const inviter = await transaction.administrator.findUnique({
           where: { id: inviterId },
-          select: { id: true },
+          select: { id: true, accessLevel: true },
         });
-        if (!inviter) throw new AdminInvitationServiceError("NOT_ADMIN");
+        if (!inviter || inviter.accessLevel !== "ADMIN") {
+          throw new AdminInvitationServiceError("NOT_ADMIN");
+        }
 
         const existingUser = await transaction.user.findFirst({
-          where: { email: { equals: email, mode: "insensitive" } },
+          where: { email: { equals: normalizedEmail, mode: "insensitive" } },
           select: { administrator: { select: { id: true } } },
         });
         if (existingUser?.administrator) {
@@ -83,7 +91,7 @@ export async function createAdministratorInvitation({
 
         await transaction.adminInvitation.updateMany({
           where: {
-            email: { equals: email, mode: "insensitive" },
+            email: { equals: normalizedEmail, mode: "insensitive" },
             status: "PENDING",
           },
           data: { status: "REVOKED" },
@@ -91,7 +99,7 @@ export async function createAdministratorInvitation({
 
         return transaction.adminInvitation.create({
           data: {
-            email,
+            email: normalizedEmail,
             tokenHash,
             status: "PENDING",
             expiresAt: new Date(now.getTime() + ADMIN_INVITATION_TTL_MS),
@@ -121,9 +129,11 @@ export async function revokeAdministratorInvitation({
   return prisma.$transaction(async (transaction) => {
     const inviter = await transaction.administrator.findUnique({
       where: { id: inviterId },
-      select: { id: true },
+      select: { id: true, accessLevel: true },
     });
-    if (!inviter) throw new AdminInvitationServiceError("NOT_ADMIN");
+    if (!inviter || inviter.accessLevel !== "ADMIN") {
+      throw new AdminInvitationServiceError("NOT_ADMIN");
+    }
 
     const revoked = await transaction.adminInvitation.updateMany({
       where: { id: invitationId, status: "PENDING" },
@@ -136,7 +146,9 @@ export async function revokeAdministratorInvitation({
 }
 
 /** Révoque le nouvel enregistrement uniquement après un échec d'envoi SMTP, même si l'invitant vient d'être retiré. */
-export async function revokeUndeliveredAdministratorInvitation(invitationId: string) {
+export async function revokeUndeliveredAdministratorInvitation(
+  invitationId: string,
+) {
   return prisma.adminInvitation.updateMany({
     where: { id: invitationId, status: "PENDING" },
     data: { status: "REVOKED" },
@@ -176,9 +188,11 @@ export async function acceptAdministratorInvitation({
 
         const inviter = await transaction.administrator.findUnique({
           where: { id: invitation.invitedById },
-          select: { id: true },
+          select: { id: true, accessLevel: true },
         });
-        if (!inviter) throw new AdminInvitationServiceError("INVITATION_INVALID");
+        if (!inviter || inviter.accessLevel !== "ADMIN") {
+          throw new AdminInvitationServiceError("INVITATION_INVALID");
+        }
 
         if (invitation.status === "REVOKED") {
           throw new AdminInvitationServiceError("INVITATION_INVALID");
@@ -188,10 +202,13 @@ export async function acceptAdministratorInvitation({
             where: { id: userId },
             select: { email: true, emailVerified: true },
           });
-          const normalizedInvitationEmail = invitation.email.trim().toLowerCase();
+          const normalizedInvitationEmail = invitation.email
+            .trim()
+            .toLowerCase();
           if (
             sessionEmail.trim().toLowerCase() !== normalizedInvitationEmail ||
-            existingUser?.email.trim().toLowerCase() !== normalizedInvitationEmail
+            existingUser?.email.trim().toLowerCase() !==
+              normalizedInvitationEmail
           ) {
             throw new AdminInvitationServiceError("EMAIL_MISMATCH");
           }
@@ -226,7 +243,10 @@ export async function acceptAdministratorInvitation({
           where: { id: userId },
           select: { email: true, emailVerified: true },
         });
-        if (!currentUser || currentUser.email.trim().toLowerCase() !== normalizedInvitationEmail) {
+        if (
+          !currentUser ||
+          currentUser.email.trim().toLowerCase() !== normalizedInvitationEmail
+        ) {
           throw new AdminInvitationServiceError("EMAIL_MISMATCH");
         }
         if (!currentUser.emailVerified) {
@@ -310,15 +330,18 @@ export async function removeAdministrator({
       async (transaction) => {
         const actingAdmin = await transaction.administrator.findUnique({
           where: { id: actingAdministratorId },
-          select: { id: true },
+          select: { id: true, accessLevel: true },
         });
-        if (!actingAdmin) throw new AdminInvitationServiceError("NOT_ADMIN");
+        if (!actingAdmin || actingAdmin.accessLevel !== "ADMIN") {
+          throw new AdminInvitationServiceError("NOT_ADMIN");
+        }
 
         const targetAdmin = await transaction.administrator.findUnique({
           where: { userId: targetUserId },
           select: { id: true },
         });
-        if (!targetAdmin) throw new AdminInvitationServiceError("ADMIN_NOT_FOUND");
+        if (!targetAdmin)
+          throw new AdminInvitationServiceError("ADMIN_NOT_FOUND");
 
         const administratorCount = await transaction.administrator.count({
           where: { accessLevel: "ADMIN" },
@@ -345,7 +368,9 @@ export async function removeAdministrator({
 }
 
 /** Retourne les comptes et invitations nécessaires à l'écran admin sans exposer de jeton ni de hash. */
-export async function getAdministratorManagementData(currentAdministratorId: string) {
+export async function getAdministratorManagementData(
+  currentAdministratorId: string,
+) {
   const [administrators, invitations] = await Promise.all([
     prisma.administrator.findMany({
       where: { accessLevel: "ADMIN" },
@@ -384,7 +409,10 @@ export async function getAdministratorManagementData(currentAdministratorId: str
       invitedBy: invitation.invitedBy?.user.name ?? "Administrateur retiré",
       createdAt: invitation.createdAt.toISOString(),
       expiresAt: invitation.expiresAt.toISOString(),
-      status: invitation.expiresAt <= now ? ("EXPIRED" as const) : ("PENDING" as const),
+      status:
+        invitation.expiresAt <= now
+          ? ("EXPIRED" as const)
+          : ("PENDING" as const),
     })),
     administratorCount: administrators.length,
   };
@@ -394,9 +422,19 @@ export async function getAdministratorManagementData(currentAdministratorId: str
 export async function getPublicAdministratorInvitation(tokenHash: string) {
   const invitation = await prisma.adminInvitation.findUnique({
     where: { tokenHash },
-    select: { email: true, status: true, expiresAt: true, invitedBy: { select: { id: true } } },
+    select: {
+      email: true,
+      status: true,
+      expiresAt: true,
+      invitedBy: { select: { id: true, accessLevel: true } },
+    },
   });
-  if (!invitation || !invitation.invitedBy || invitation.status === "REVOKED") {
+  if (
+    !invitation ||
+    !invitation.invitedBy ||
+    invitation.invitedBy.accessLevel !== "ADMIN" ||
+    invitation.status === "REVOKED"
+  ) {
     return { status: "INVALID" as const };
   }
   if (invitation.status === "ACCEPTED") return { status: "ACCEPTED" as const };
