@@ -258,7 +258,7 @@ export const FolderServices = {
         userId: data.userId,
       },
       data: {
-        progressionId: data.progressionId,
+        progression: { connect: { id: data.progressionId } },
       },
     });
   },

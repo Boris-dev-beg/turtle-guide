@@ -14,6 +14,7 @@ import {
   checkoutRequestSchema,
 } from "@/lib/payment/checkout-schema";
 import { startDocumentPurchase } from "@/lib/documents";
+import { useEffect } from "react";
 
 export default function PurchaseForm({
   open,
@@ -34,6 +35,13 @@ export default function PurchaseForm({
       personalizedDocumentId,
     },
   });
+
+  // Le formulaire reste monté pendant la personnalisation : synchronise l'ID
+  // fraîchement généré avant l'envoi du paiement.
+  useEffect(() => {
+    form.setValue("documentId", document.id);
+    form.setValue("personalizedDocumentId", personalizedDocumentId);
+  }, [document.id, form, personalizedDocumentId]);
 
   const pending = form.formState.isSubmitting;
   const method = useWatch({ control: form.control, name: "method" });

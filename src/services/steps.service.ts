@@ -230,7 +230,7 @@ export const stepServices = {
         data: {
           title: input.title,
           description: input.description,
-          processId: input.processId,
+          process: { connect: { id: input.processId } },
           administrativeBody: input.administrativeBodyId
             ? { connect: { id: input.administrativeBodyId } }
             : { disconnect: true },
