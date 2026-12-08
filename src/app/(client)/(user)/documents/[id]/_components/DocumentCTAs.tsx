@@ -18,11 +18,24 @@ export function DocumentCTAs({
 }) {
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [open, setOpen] = useState(false);
+  const [personalizedDocumentId, setPersonalizedDocumentId] = useState<
+    string | undefined
+  >();
 
   if (alreadyPurchased) {
     return (
-      <div role="status" className="turtle-alert-info mt-4 text-lg">
-        Vous avez déjà acheté ce document.
+      <div className="mt-4 space-y-3">
+        <p role="status" className="turtle-alert-info text-lg">
+          Vous avez déjà acheté ce document.
+        </p>
+        <a
+          href={`/api/purchased-document/${encodeURIComponent(document.id)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-primary min-h-12 w-full text-lg"
+        >
+          Ouvrir mon document
+        </a>
       </div>
     );
   }
@@ -38,13 +51,16 @@ export function DocumentCTAs({
     );
   }
 
-  const openPayment = () => setOpen(true);
+  const openPayment = (personalizedDocumentId?: string) => {
+    setPersonalizedDocumentId(personalizedDocumentId);
+    setOpen(true);
+  };
 
   return (
     <>
       <button
         type="button"
-        onClick={openPayment}
+        onClick={() => openPayment()}
         className="btn btn-primary mt-4 min-h-12 w-full text-lg"
       >
         Acheter ce document
@@ -68,7 +84,12 @@ export function DocumentCTAs({
         </p>
       )}
 
-      <PurchaseForm open={open} setOpen={setOpen} document={document} />
+      <PurchaseForm
+        open={open}
+        setOpen={setOpen}
+        document={document}
+        personalizedDocumentId={personalizedDocumentId}
+      />
 
       {/* Le formulaire reçoit les identifiants du document et du dossier, pas le contexte administratif lui-même. */}
       <PersonalizationForm

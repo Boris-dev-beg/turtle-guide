@@ -31,7 +31,7 @@ export default function PersonalizationForm({
   folderId: string;
   requiresFiliation: boolean;
   setCustomizationOpen: (val: boolean) => void;
-  openPayment: () => void;
+  openPayment: (personalizedDocumentId: string) => void;
   customizationOpen: boolean;
 }) {
   // ! State pour suivre l'étape actuelle du formulaire de personnalisation.
@@ -81,16 +81,12 @@ export default function PersonalizationForm({
         throw new Error(result?.error ?? "La génération du PDF a échoué.");
       }
 
-      openPayment();
-      // ! La réponse est le fichier PDF binaire généré par l'API, téléchargé sans navigation.
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `lettre-administrative-${docId}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("Votre lettre personnalisée a été téléchargée.");
+      const result = await res.json();
+
+      openPayment(result.personalizedDocumentId);
+      toast.success(
+        "Votre lettre est prête. Finalisez l'achat pour y accéder.",
+      );
     } catch (error) {
       const message =
         error instanceof Error

@@ -32,7 +32,9 @@ export default async function DocumentPage({
     from?.startsWith("/") && !from.startsWith("//") ? from : "/folders";
 
   // ? contentUrl = /documents/<slug>.pdf (servi depuis public/)
-  const pdfSrc = `${doc.contentUrl}#toolbar=0&navpanes=0&view=FitH`;
+  const pdfSrc = alreadyPurchased
+    ? `/api/purchased-document/${encodeURIComponent(doc.id)}#toolbar=0&navpanes=0&view=FitH`
+    : null;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
@@ -92,27 +94,31 @@ export default async function DocumentPage({
 
         <section aria-label={`Aperçu de ${doc.name}`}>
           {/* Desktop */}
-          <iframe
-            src={pdfSrc}
-            title={`Aperçu du document : ${doc.name}`}
-            className="hidden h-[80vh] w-full rounded-lg border border-border bg-card md:block"
-          />
+          {pdfSrc && (
+            <iframe
+              src={pdfSrc}
+              title={`Aperçu du document : ${doc.name}`}
+              className="hidden h-[80vh] w-full rounded-lg border border-border bg-card md:block"
+            />
+          )}
 
           {/* Mobile */}
-          <div className="rounded-lg border border-border bg-card p-4 md:hidden">
-            <p className="text-lg text-brand-ink">
-              Ouvrez l&apos;aperçu pour lire le contenu complet de ce document.
-            </p>
-            <a
-              href={doc.contentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline mt-3 min-h-12 w-full text-lg"
-            >
-              <ExternalLink className="size-4" />
-              Ouvrir l&apos;aperçu PDF
-            </a>
-          </div>
+          {pdfSrc && (
+            <div className="rounded-lg border border-border bg-card p-4 md:hidden">
+              <p className="text-lg text-brand-ink">
+                Ouvrez l&apos;aperçu pour lire le contenu acheté.
+              </p>
+              <a
+                href={pdfSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline mt-3 min-h-12 w-full text-lg"
+              >
+                <ExternalLink className="size-4" />
+                Ouvrir l&apos;aperçu PDF
+              </a>
+            </div>
+          )}
         </section>
       </div>
     </main>

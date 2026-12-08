@@ -8,6 +8,8 @@ import {
   getPurpose,
   requestSchema,
 } from "@/utils/functions";
+import { prisma } from "@/lib/prisma";
+import { uploadPersonalizedPdf } from "@/lib/storage/imagekit";
 
 export async function POST(req: NextRequest) {
   // ? Exige une session active; requireSession redirige/refuse aussi les appels anonymes.
@@ -160,20 +162,33 @@ export async function POST(req: NextRequest) {
     </html>`;
 
   try {
-    // ? Puppeteer imprime le HTML en PDF A4; la réponse HTTP transporte ensuite le fichier au formulaire.
+    // ? Génère puis persiste le PDF sur ImageKit avant toute ouverture du paiement.
     const pdf = await generatePDF(html);
-    const filename = `lettre-administrative-${docId.replace(/[^a-zA-Z0-9_-]/g, "")}.pdf`;
-    return new Response(new Uint8Array(pdf), {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "no-store",
+    const filename = `lettre-administrative-${docId.replace(/[^a-zA-Z0-9_-]/g, "")}-${session.user.id.slice(-8)}-${Date.now()}.pdf`;
+    const uploaded = await uploadPersonalizedPdf({
+      pdf,
+      fileName: filename,
+      folder: `/turtleguide-pdfs/${session.user.id}`,
+    });
+
+    const personalizedDocument = await prisma.personalizedDocument.create({
+      data: {
+        imageKitFileId: uploaded.fileId,
+        imageKitUrl: uploaded.url,
+        userId: session.user.id,
+        documentId: docId,
+        folderId,
       },
+    });
+
+    return NextResponse.json({
+      personalizedDocumentId: personalizedDocument.id,
+      fileName: filename,
     });
   } catch (error) {
     console.error("PDF generation failed", error);
     return NextResponse.json(
-      { error: "Erreur génération PDF" },
+      { error: "Erreur génération ou stockage du PDF" },
       { status: 500 },
     );
   }

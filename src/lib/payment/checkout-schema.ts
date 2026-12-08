@@ -7,6 +7,7 @@ import { z } from "zod";
 export const checkoutRequestSchema = z.object({
   documentId: z.string().min(1, "Document invalide."),
   method: z.enum(["card", "kpay"]),
+  personalizedDocumentId: z.string().min(1).optional(),
 });
 
 /** Fournit le type des valeurs de formulaire déduit du schéma partagé. */

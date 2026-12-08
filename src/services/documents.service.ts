@@ -10,6 +10,7 @@ export const documentServices = {
     documentId: string,
     userId: string,
     paymentMethod: "stripe" | "kpay",
+    personalizedDocumentId?: string,
   ) {
     // ? Finding document to buy
     const document = await prisma.document.findUnique({
@@ -22,12 +23,33 @@ export const documentServices = {
     }
 
     return prisma.$transaction(async (transaction) => {
+      let personalizedDocumentIdForPurchase: string | undefined;
+
+      if (personalizedDocumentId) {
+        const personalizedDocument =
+          await transaction.personalizedDocument.findFirst({
+            where: {
+              id: personalizedDocumentId,
+              userId,
+              documentId,
+              purchase: null,
+            },
+            select: { id: true },
+          });
+
+        if (!personalizedDocument) {
+          throw new Error("Document personnalisé introuvable ou déjà utilisé.");
+        }
+        personalizedDocumentIdForPurchase = personalizedDocument.id;
+      }
+
       // ? Create document purchase
       const purchase = await transaction.documentPurchase.create({
         data: {
           userId,
           documentId: document.id,
           amount: document.price,
+          personalizedDocumentId: personalizedDocumentIdForPurchase,
         },
       });
 

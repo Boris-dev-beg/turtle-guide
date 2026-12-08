@@ -14,7 +14,8 @@ import { documentServices } from "@/services/documents.service";
  * le formulaire ne transmet qu'un identifiant et la méthode.
  */
 export async function startDocumentPurchase(input: unknown) {
-  const { documentId, method } = checkoutRequestSchema.parse(input);
+  const { documentId, method, personalizedDocumentId } =
+    checkoutRequestSchema.parse(input);
   const session = await requireSession(`/documents/${documentId}`);
 
   // ? Vérifie les secrets KPay avant de créer une commande incomplète en base.
@@ -37,6 +38,7 @@ export async function startDocumentPurchase(input: unknown) {
       documentId,
       session.user.id,
       method === "card" ? "stripe" : "kpay",
+      personalizedDocumentId,
     );
 
   if (method === "kpay") {
@@ -50,7 +52,10 @@ export async function startDocumentPurchase(input: unknown) {
       });
       return { checkoutUrl };
     } catch (error) {
-      await documentServices.updatePurchaseTransactionStatus(payment.id, "FAILED");
+      await documentServices.updatePurchaseTransactionStatus(
+        payment.id,
+        "FAILED",
+      );
       throw error;
     }
   }
@@ -86,11 +91,15 @@ export async function startDocumentPurchase(input: unknown) {
       cancel_url: `${appUrl}/documents/${document.id}?payment=cancelled`,
     });
 
-    if (!checkout.url) throw new Error("Stripe n'a pas retourné d'URL Checkout.");
+    if (!checkout.url)
+      throw new Error("Stripe n'a pas retourné d'URL Checkout.");
     await documentServices.attachCheckoutSession(payment.id, checkout.id);
     return { checkoutUrl: checkout.url };
   } catch (error) {
-    await documentServices.updatePurchaseTransactionStatus(payment.id, "FAILED");
+    await documentServices.updatePurchaseTransactionStatus(
+      payment.id,
+      "FAILED",
+    );
     throw error;
   }
 }

@@ -19,14 +19,20 @@ export default function PurchaseForm({
   open,
   setOpen,
   document,
+  personalizedDocumentId,
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
   document: { id: string; name: string; price: number };
+  personalizedDocumentId?: string;
 }) {
   const form = useForm<CheckoutRequest>({
     resolver: zodResolver(checkoutRequestSchema),
-    defaultValues: { documentId: document.id, method: "card" },
+    defaultValues: {
+      documentId: document.id,
+      method: "card",
+      personalizedDocumentId,
+    },
   });
 
   const pending = form.formState.isSubmitting;
@@ -132,9 +138,7 @@ export default function PurchaseForm({
               disabled={pending}
               className="btn btn-primary min-h-12 text-lg"
             >
-              {pending
-                ? "Préparation du paiement…"
-                : `Payer (${price})`}
+              {pending ? "Préparation du paiement…" : `Payer (${price})`}
             </button>
           </div>
         </form>
