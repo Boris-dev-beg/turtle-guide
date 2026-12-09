@@ -8,11 +8,13 @@ import PersonalizationForm from "./forms/PersonalizationForm";
 export function DocumentCTAs({
   document,
   folderId,
+  purchaseId,
   isAuthenticated,
   alreadyPurchased,
 }: {
   document: { id: string; name: string; price: number; customizable?: boolean };
   folderId: string | null;
+  purchaseId: string | null;
   isAuthenticated: boolean;
   alreadyPurchased: boolean;
 }) {
@@ -29,7 +31,7 @@ export function DocumentCTAs({
           Vous avez déjà acheté ce document.
         </p>
         <a
-          href={`/api/purchased-document/${encodeURIComponent(document.id)}`}
+          href={`/api/purchased-document/${encodeURIComponent(purchaseId ?? "")}?download=1`}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-primary min-h-12 w-full text-lg"

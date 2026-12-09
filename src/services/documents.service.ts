@@ -223,6 +223,44 @@ export const documentServices = {
     return purchase?.document.contentUrl ?? null;
   },
 
+  /** Liste les commandes confirmées de l'utilisateur avec leur fichier personnalisé éventuel. */
+  async getPurchasedDocuments(userId: string) {
+    const purchases = await prisma.documentPurchase.findMany({
+      where: {
+        userId,
+        transactions: { some: { status: "SUCCESS" } },
+      },
+      select: {
+        id: true,
+        purchaseDate: true,
+        amount: true,
+        document: { select: { id: true, name: true } },
+        personalizedDocument: { select: { id: true } },
+      },
+      orderBy: { purchaseDate: "desc" },
+    });
+
+    return purchases.map((purchase) => ({
+      ...purchase,
+      amount: Number(purchase.amount),
+    }));
+  },
+
+  /** Retourne le fichier d'une commande exacte uniquement si elle appartient à l'utilisateur et est payée. */
+  async getPurchasedDocumentByPurchaseId(purchaseId: string, userId: string) {
+    return prisma.documentPurchase.findFirst({
+      where: {
+        id: purchaseId,
+        userId,
+        transactions: { some: { status: "SUCCESS" } },
+      },
+      select: {
+        document: { select: { name: true, contentUrl: true } },
+        personalizedDocument: { select: { imageKitUrl: true } },
+      },
+    });
+  },
+
   /**
    * Lit un statut d'achat pour afficher un retour de checkout exact; cette
    * lecture n'accorde jamais l'accès, qui dépend de findFirstPurchase.
@@ -253,6 +291,7 @@ export const documentServices = {
         documentId: docId,
         transactions: { some: { status: "SUCCESS" } },
       },
+      orderBy: { purchaseDate: "desc" },
       select: { id: true },
     });
   },

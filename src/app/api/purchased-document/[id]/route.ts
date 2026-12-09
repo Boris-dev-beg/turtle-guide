@@ -1,25 +1,20 @@
-import { requireSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+import { documentServices } from "@/services/documents.service";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const session = await requireSession();
+  const session = await getSession();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+  }
   const { id } = await context.params;
-
-  const purchase = await prisma.documentPurchase.findFirst({
-    where: {
-      documentId: id,
-      userId: session.user.id,
-      transactions: { some: { status: "SUCCESS" } },
-    },
-    include: {
-      document: { select: { contentUrl: true } },
-      personalizedDocument: { select: { imageKitUrl: true } },
-    },
-  });
+  const purchase = await documentServices.getPurchasedDocumentByPurchaseId(
+    id,
+    session.user.id,
+  );
 
   if (!purchase) {
     return NextResponse.json(
@@ -28,14 +23,50 @@ export async function GET(
     );
   }
 
-  const url =
+  const fileUrl =
     purchase.personalizedDocument?.imageKitUrl ?? purchase.document.contentUrl;
-  if (!url) {
+  if (!fileUrl) {
     return NextResponse.json(
       { error: "Fichier introuvable." },
       { status: 404 },
     );
   }
 
-  return NextResponse.redirect(url);
+  const sourceUrl = fileUrl.startsWith("/")
+    ? new URL(fileUrl, request.nextUrl.origin)
+    : new URL(fileUrl);
+  if (
+    sourceUrl.protocol !== "https:" &&
+    sourceUrl.origin !== request.nextUrl.origin
+  ) {
+    return NextResponse.json(
+      { error: "Source de fichier invalide." },
+      { status: 400 },
+    );
+  }
+
+  const upstream = await fetch(sourceUrl, { cache: "no-store" });
+  if (!upstream.ok) {
+    return NextResponse.json(
+      { error: "Le fichier est temporairement indisponible." },
+      { status: 502 },
+    );
+  }
+
+  const safeName =
+    purchase.document.name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/^-|-$/g, "") || "document";
+  const isDownload = request.nextUrl.searchParams.get("download") === "1";
+
+  return new Response(upstream.body, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename="${safeName}.pdf"`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

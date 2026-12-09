@@ -24,16 +24,15 @@ export default async function DocumentPage({
   if (!doc) notFound();
 
   const session = await getSession();
-  const alreadyPurchased = session
-    ? !!(await findPurchase(session.user.id, doc.id))
-    : false;
+  const purchase = session ? await findPurchase(session.user.id, doc.id) : null;
+  const alreadyPurchased = Boolean(purchase);
 
   const backHref =
     from?.startsWith("/") && !from.startsWith("//") ? from : "/folders";
 
   // ? contentUrl = /documents/<slug>.pdf (servi depuis public/)
   const pdfSrc = alreadyPurchased
-    ? `/api/purchased-document/${encodeURIComponent(doc.id)}#toolbar=0&navpanes=0&view=FitH`
+    ? `/api/purchased-document/${encodeURIComponent(purchase!.id)}#toolbar=0&navpanes=0&view=FitH`
     : null;
 
   return (
@@ -80,6 +79,7 @@ export default async function DocumentPage({
                 customizable: doc.customizable,
               }}
               folderId={folderId}
+              purchaseId={purchase?.id ?? null}
               isAuthenticated={!!session}
               alreadyPurchased={alreadyPurchased}
             />

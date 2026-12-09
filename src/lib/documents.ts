@@ -111,3 +111,9 @@ export async function startDocumentPurchase(input: unknown) {
 export async function findPurchase(userId: string, docId: string) {
   return documentServices.findFirstPurchase(userId, docId);
 }
+
+/** Retourne à l'utilisateur connecté uniquement ses commandes dont le paiement a été confirmé. */
+export async function getPurchasedDocuments() {
+  const session = await requireSession("/documents-achetes");
+  return documentServices.getPurchasedDocuments(session.user.id);
+}
