@@ -25,6 +25,8 @@ export function DocumentCTAs({
   >();
   const [readyToPurchasePersonalized, setReadyToPurchasePersonalized] =
     useState(false);
+  const [isGeneratingEmptyPersonalization, setIsGeneratingEmptyPersonalization] =
+    useState(false);
 
   if (alreadyPurchased) {
     return (
@@ -60,14 +62,59 @@ export function DocumentCTAs({
     setOpen(true);
   };
 
+  /**
+   * Lorsque le document est personnalisable, on génère d'abord une version
+   * avec les champs vides (espaces) avant d'ouvrir le formulaire de paiement.
+   * Sinon, on achète le document tel quel.
+   */
+  const handleBuyDocument = async () => {
+    if (document.customizable && folderId) {
+      setIsGeneratingEmptyPersonalization(true);
+      try {
+        const res = await fetch("/api/generate-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            docId: document.id,
+            folderId,
+            data: {
+              firstName: " ",
+              lastName: " ",
+              birthDate: "",
+              birthPlace: " ",
+              fatherName: " ",
+              motherName: " ",
+            },
+          }),
+        });
+        if (!res.ok) {
+          // Échec (ex: casier judiciaire, dossier sans process) : achat tel quel.
+          openPayment();
+          return;
+        }
+        const result = await res.json();
+        openPayment(result.personalizedDocumentId);
+      } catch {
+        openPayment();
+      } finally {
+        setIsGeneratingEmptyPersonalization(false);
+      }
+    } else {
+      openPayment();
+    }
+  };
+
   return (
     <>
       <button
         type="button"
-        onClick={() => openPayment()}
+        onClick={handleBuyDocument}
+        disabled={isGeneratingEmptyPersonalization}
         className="btn btn-primary mt-4 min-h-12 w-full text-lg"
       >
-        Acheter ce document
+        {isGeneratingEmptyPersonalization
+          ? "Préparation du document…"
+          : "Acheter ce document"}
       </button>
 
       {/* La personnalisation nécessite un dossier pour connaître le motif et les étapes. */}
