@@ -23,6 +23,8 @@ export function DocumentCTAs({
   const [personalizedDocumentId, setPersonalizedDocumentId] = useState<
     string | undefined
   >();
+  const [readyToPurchasePersonalized, setReadyToPurchasePersonalized] =
+    useState(false);
 
   if (alreadyPurchased) {
     return (
@@ -79,6 +81,16 @@ export function DocumentCTAs({
         </button>
       )}
 
+      {readyToPurchasePersonalized && personalizedDocumentId && (
+        <button
+          type="button"
+          onClick={() => openPayment(personalizedDocumentId)}
+          className="btn btn-primary mt-3 min-h-12 w-full text-lg"
+        >
+          Acheter le document personnalis&eacute;
+        </button>
+      )}
+
       {document.customizable && !folderId && (
         <p role="status" className="mt-3 text-sm text-brand-ink-muted">
           Ouvrez ce document depuis votre dossier pour le personnaliser avec les
@@ -97,7 +109,11 @@ export function DocumentCTAs({
       <PersonalizationForm
         docId={document.id}
         folderId={folderId ?? ""}
-        openPayment={openPayment}
+        onComplete={(id) => {
+          setPersonalizedDocumentId(id);
+          setReadyToPurchasePersonalized(true);
+          setCustomizationOpen(false);
+        }}
         requiresFiliation={/casier judiciaire/i.test(document.name)}
         customizationOpen={customizationOpen}
         setCustomizationOpen={setCustomizationOpen}

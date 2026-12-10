@@ -1,0 +1,71 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Generate Prisma client",
+			"type": "shell",
+			"command": "npx prisma generate",
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint project",
+			"type": "shell",
+			"command": "npm run lint",
+			"problemMatcher": []
+		},
+		{
+			"label": "Review changes before commit",
+			"type": "shell",
+			"command": "git status --short && git diff --stat && git diff --stat --cached",
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit PDF purchase and ImageKit changes",
+			"type": "shell",
+			"command": "git add -- 'src/app/(client)/(user)/documents/[id]/_components/DocumentCTAs.tsx' 'src/app/(client)/(user)/documents/[id]/_components/forms/PersonalizationForm.tsx' 'src/app/(client)/(user)/documents/[id]/_components/forms/PurchaseForm.tsx' 'src/app/(client)/(user)/documents/[id]/page.tsx' 'src/app/api/generate-pdf/route.ts' 'src/app/api/purchased-document/[id]/route.ts' src/lib/documents.ts src/lib/payment/checkout-schema.ts src/lib/storage/imagekit.ts src/services/documents.service.ts && git diff --cached --stat && git diff --cached --check && git -c commit.gpgsign=false commit -m \"Secure personalized PDF purchase flow\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify latest commit",
+			"type": "shell",
+			"command": "git status --short && git --no-pager log -1 --oneline",
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit staged PDF changes",
+			"type": "shell",
+			"command": "export GIT_PAGER=cat PAGER=cat; git diff --cached --check && git -c commit.gpgsign=false commit -m \"Secure personalized PDF purchase flow\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify committed changes",
+			"type": "shell",
+			"command": "export GIT_PAGER=cat PAGER=cat; git status --short && git --no-pager log -2 --oneline",
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit purchased documents page",
+			"type": "shell",
+			"command": "git add -- 'src/app/(client)/(user)/documents/[id]/_components/DocumentCTAs.tsx' 'src/app/(client)/(user)/documents/[id]/page.tsx' 'src/app/(client)/(user)/documents-achetes/page.tsx' 'src/app/(client)/(user)/documents-achetes/loading.tsx' 'src/app/(client)/(user)/documents-achetes/error.tsx' 'src/app/(client)/(user)/profile/_components/profile.tsx' 'src/app/api/purchased-document/[id]/route.ts' src/lib/documents.ts src/services/documents.service.ts && git diff --cached --check && git -c commit.gpgsign=false commit -m \"Add purchased documents library\"",
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify committed changes",
+			"type": "shell",
+			"command": "export GIT_PAGER=cat PAGER=cat; git status --short && git --no-pager log -1 --oneline",
+			"problemMatcher": []
+		},
+		{
+			"label": "Review preview change",
+			"type": "shell",
+			"command": "git status --short && git diff --stat -- 'src/app/(client)/(user)/documents/[id]/page.tsx' && git diff --check -- 'src/app/(client)/(user)/documents/[id]/page.tsx'",
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit pre-purchase preview",
+			"type": "shell",
+			"command": "git add -- 'src/app/(client)/(user)/documents/[id]/page.tsx' && git diff --cached --check && git -c commit.gpgsign=false commit -m \"Show document preview before purchase\"",
+			"problemMatcher": []
+		}
+	]
+}

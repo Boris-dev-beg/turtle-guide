@@ -25,13 +25,13 @@ export default function PersonalizationForm({
   docId,
   folderId,
   requiresFiliation,
-  openPayment,
+  onComplete,
 }: {
   docId: string;
   folderId: string;
   requiresFiliation: boolean;
   setCustomizationOpen: (val: boolean) => void;
-  openPayment: (personalizedDocumentId: string) => void;
+  onComplete: (personalizedDocumentId: string) => void;
   customizationOpen: boolean;
 }) {
   // ! State pour suivre l'étape actuelle du formulaire de personnalisation.
@@ -83,7 +83,7 @@ export default function PersonalizationForm({
 
       const result = await res.json();
 
-      openPayment(result.personalizedDocumentId);
+      onComplete(result.personalizedDocumentId);
       toast.success(
         "Votre lettre est prête. Finalisez l'achat pour y accéder.",
       );
