@@ -237,7 +237,9 @@ export const documentServices = {
     const purchases = await prisma.documentPurchase.findMany({
       where: {
         userId,
-        transactions: { some: { status: "SUCCESS" } },
+        transactions: {
+          some: { status: { in: ["SUCCESS", "PENDING", "INITIATED"] } },
+        },
       },
       select: {
         id: true,
@@ -245,13 +247,19 @@ export const documentServices = {
         amount: true,
         document: { select: { id: true, name: true } },
         personalizedDocument: { select: { id: true } },
+        transactions: {
+          select: { status: true },
+          orderBy: { date: "desc" },
+          take: 1,
+        },
       },
       orderBy: { purchaseDate: "desc" },
     });
 
-    return purchases.map((purchase) => ({
+    return purchases.map(({ transactions, ...purchase }) => ({
       ...purchase,
       amount: Number(purchase.amount),
+      paymentStatus: transactions[0]?.status ?? "INITIATED",
     }));
   },
 

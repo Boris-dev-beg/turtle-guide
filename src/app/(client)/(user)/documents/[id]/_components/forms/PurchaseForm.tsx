@@ -21,11 +21,13 @@ export default function PurchaseForm({
   setOpen,
   document,
   personalizedDocumentId,
+  purchaseKind,
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
   document: { id: string; name: string; price: number };
   personalizedDocumentId?: string;
+  purchaseKind: "blank" | "personalized" | "original";
 }) {
   const form = useForm<CheckoutRequest>({
     resolver: zodResolver(checkoutRequestSchema),
@@ -67,10 +69,18 @@ export default function PurchaseForm({
       <DialogContent className="min-h-[90vh] overflow-y-auto sm:max-w-lg w-[99vw] py-6 scrollbar-thin">
         <DialogHeader>
           <DialogTitle className="text-2xl text-brand-ink">
-            Acheter ce document
+            {purchaseKind === "blank"
+              ? "Acheter le document vierge"
+              : purchaseKind === "personalized"
+                ? "Acheter mon document personnalisé"
+                : "Acheter ce document"}
           </DialogTitle>
           <DialogDescription className="text-base text-brand-ink-muted">
-            Choisissez un mode de paiement pour continuer.
+            {purchaseKind === "blank"
+              ? "Vous achetez le modèle vierge affiché dans l'aperçu."
+              : purchaseKind === "personalized"
+                ? "Vous achetez la version personnalisée affichée dans l'aperçu."
+                : "Choisissez un mode de paiement pour continuer."}
           </DialogDescription>
         </DialogHeader>
 

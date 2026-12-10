@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Download, FileText, ArrowLeft } from "lucide-react";
-import { getPurchasedDocuments } from "@/lib/documents";
+import {
+  confirmStripePurchaseFromReturn,
+  getPurchasedDocuments,
+} from "@/lib/documents";
+import { getSession } from "@/lib/session";
+import { PurchasedDocumentsRefresh } from "./PurchasedDocumentsRefresh";
 
 /** Formate un montant XAF sans décimales pour la liste des achats confirmés. */
 function formatPurchaseAmount(amount: number) {
@@ -15,8 +20,20 @@ function formatPurchaseDate(date: Date) {
 }
 
 /** Affiche les achats dont le paiement est confirmé et fournit leur téléchargement sécurisé. */
-export default async function PurchasedDocumentsPage() {
+export default async function PurchasedDocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string; payment?: string }>;
+}) {
+  const { session_id: stripeSessionId, payment } = await searchParams;
+  const session = await getSession();
+  if (stripeSessionId && session?.user) {
+    await confirmStripePurchaseFromReturn(stripeSessionId, session.user.id);
+  }
   const purchases = await getPurchasedDocuments();
+  const hasPendingPurchases = purchases.some(
+    (purchase) => purchase.paymentStatus !== "SUCCESS",
+  );
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -37,6 +54,21 @@ export default async function PurchasedDocumentsPage() {
           confirmé.
         </p>
       </header>
+
+      {payment === "pending" && (
+        <p role="status" className="turtle-alert-info mt-5 text-sm">
+          KPay traite votre paiement. La liste se mettra à jour dès sa confirmation.
+        </p>
+      )}
+      {hasPendingPurchases && (
+        <>
+          <PurchasedDocumentsRefresh pending />
+          <p role="status" className="turtle-alert-info mt-5 text-sm">
+            Un paiement est en attente de confirmation. Cette page se met à jour
+            automatiquement ; le téléchargement sera disponible après confirmation.
+          </p>
+        </>
+      )}
 
       {purchases.length === 0 ? (
         <div className="mt-6 rounded-sm border border-border bg-card px-5 py-12 text-center">
@@ -68,10 +100,9 @@ export default async function PurchasedDocumentsPage() {
                       {purchase.document.name}
                     </h2>
                     <p className="mt-1 text-sm text-brand-ink-muted">
-                      Acheté le {formatPurchaseDate(purchase.purchaseDate)}
-                      {purchase.personalizedDocument
-                        ? " · Version personnalisée"
-                        : ""}
+                      {purchase.paymentStatus === "SUCCESS"
+                        ? `Acheté le ${formatPurchaseDate(purchase.purchaseDate)}${purchase.personalizedDocument ? " · Version personnalisée" : ""}`
+                        : "Paiement en attente de confirmation"}
                     </p>
                   </div>
                 </div>
@@ -80,14 +111,20 @@ export default async function PurchasedDocumentsPage() {
                   <span className="text-sm font-semibold tabular-nums text-brand-ink">
                     {formatPurchaseAmount(Number(purchase.amount))}
                   </span>
-                  <a
-                    href={`/api/purchased-document/${encodeURIComponent(purchase.id)}?download=1`}
-                    aria-label={`Télécharger ${purchase.document.name}`}
-                    title="Télécharger le document"
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-border bg-card text-brand-green transition-colors hover:bg-brand-green-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <Download className="size-5" aria-hidden="true" />
-                  </a>
+                  {purchase.paymentStatus === "SUCCESS" ? (
+                    <a
+                      href={`/api/purchased-document/${encodeURIComponent(purchase.id)}?download=1`}
+                      aria-label={`Télécharger ${purchase.document.name}`}
+                      title="Télécharger le document"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-border bg-card text-brand-green transition-colors hover:bg-brand-green-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <Download className="size-5" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-brand-ink-muted">
+                      Confirmation en cours
+                    </span>
+                  )}
                 </div>
               </div>
             </li>

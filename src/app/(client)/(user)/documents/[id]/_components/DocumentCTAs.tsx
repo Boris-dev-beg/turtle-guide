@@ -28,6 +28,9 @@ export function DocumentCTAs({
   const preview = useDocumentPreview();
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [open, setOpen] = useState(false);
+  const [purchaseKind, setPurchaseKind] = useState<
+    "blank" | "personalized" | "original"
+  >("original");
   const [personalizedDocumentId, setPersonalizedDocumentId] = useState<
     string | undefined
   >(initialPersonalizedDocumentId ?? undefined);
@@ -73,14 +76,18 @@ export function DocumentCTAs({
     );
   }
 
-  const openPayment = (personalizedDocumentId?: string) => {
+  const openPayment = (
+    personalizedDocumentId?: string,
+    kind: "blank" | "personalized" | "original" = "original",
+  ) => {
     setPersonalizedDocumentId(personalizedDocumentId);
+    setPurchaseKind(kind);
     setOpen(true);
   };
 
   /**
    * Lorsque le document est personnalisable, on génère d'abord une version
-   * avec les champs vides (espaces) avant d'ouvrir le formulaire de paiement.
+   * avec les champs vides puis affiche l'aperçu avant de permettre le paiement.
    * Sinon, on achète le document tel quel.
    */
   const handleBuyDocument = async () => {
@@ -98,7 +105,7 @@ export function DocumentCTAs({
             return;
           }
           setBlankPreviewNotice(false);
-          openPayment(blankDocumentId);
+          openPayment(blankDocumentId, "blank");
           return;
         }
         const res = await fetch("/api/generate-pdf", {
@@ -153,7 +160,9 @@ export function DocumentCTAs({
       >
         {isGeneratingEmptyPersonalization
           ? "Préparation du document…"
-          : "Acheter ce document"}
+          : document.customizable
+            ? "Acheter le document vierge"
+            : "Acheter ce document"}
       </button>
       {generationError && (
         <p role="alert" className="mt-2 text-sm text-destructive">
@@ -163,12 +172,12 @@ export function DocumentCTAs({
       {blankPreviewNotice && (
         <p role="status" className="mt-2 text-sm text-brand-ink-muted">
           La version vierge est prête et affichée dans l&apos;aperçu. Vérifiez-la,
-          puis cliquez de nouveau sur « Acheter ce document » pour payer.
+          puis cliquez de nouveau sur « Acheter le document vierge » pour payer.
         </p>
       )}
 
       {/* La personnalisation nécessite un dossier pour connaître le motif et les étapes. */}
-      {document.customizable && folderId && (
+      {document.customizable && folderId && !readyToPurchasePersonalized && (
         <button
           type="button"
           onClick={() => setCustomizationOpen(true)}
@@ -179,13 +188,18 @@ export function DocumentCTAs({
       )}
 
       {readyToPurchasePersonalized && personalizedDocumentId && (
-        <button
-          type="button"
-          onClick={() => openPayment(personalizedDocumentId)}
-          className="btn btn-primary mt-3 min-h-12 w-full text-lg"
-        >
-          Acheter le document personnalis&eacute;
-        </button>
+        <div className="mt-3 space-y-2">
+          <p role="status" className="text-sm text-brand-ink-muted">
+            Votre document personnalisé est prêt et visible dans l&apos;aperçu.
+          </p>
+          <button
+            type="button"
+            onClick={() => openPayment(personalizedDocumentId, "personalized")}
+            className="btn btn-primary min-h-12 w-full text-lg"
+          >
+            Acheter mon document personnalisé
+          </button>
+        </div>
       )}
 
       {document.customizable && !folderId && (
@@ -200,6 +214,7 @@ export function DocumentCTAs({
         setOpen={setOpen}
         document={document}
         personalizedDocumentId={personalizedDocumentId}
+        purchaseKind={purchaseKind}
       />
 
       {/* Le formulaire reçoit les identifiants du document et du dossier, pas le contexte administratif lui-même. */}

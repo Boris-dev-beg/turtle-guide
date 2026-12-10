@@ -46,7 +46,7 @@ export async function startDocumentPurchase(input: unknown) {
       const checkoutUrl = await createKpayGatewayPayment({
         amount: Number(document.price),
         externalId: payment.reference,
-        returnUrl: `${appUrl}/documents-achetes`,
+        returnUrl: `${appUrl}/documents-achetes?payment=pending`,
         description: `Achat du document : ${document.name}`,
         credentials: kpayCredentials!,
       });
@@ -87,7 +87,7 @@ export async function startDocumentPurchase(input: unknown) {
         userId: session.user.id,
         method,
       },
-      success_url: `${appUrl}/documents-achetes`,
+      success_url: `${appUrl}/documents-achetes?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/documents/${document.id}?payment=cancelled`,
     });
 
@@ -101,6 +101,48 @@ export async function startDocumentPurchase(input: unknown) {
       "FAILED",
     );
     throw error;
+  }
+}
+
+/** Vérifie la session Stripe du retour avant de confirmer l'achat pour l'affichage. */
+export async function confirmStripePurchaseFromReturn(
+  checkoutSessionId: string,
+  userId: string,
+) {
+  try {
+    const { stripe } = await import("@/lib/payment/stripe");
+    const checkout = await stripe.checkout.sessions.retrieve(checkoutSessionId);
+    const transactionId = checkout.metadata?.transactionId;
+    const purchaseId = checkout.metadata?.documentPurchaseId;
+
+    if (
+      checkout.mode !== "payment" ||
+      checkout.metadata?.userId !== userId ||
+      checkout.metadata?.method !== "card" ||
+      !transactionId ||
+      !purchaseId ||
+      checkout.amount_total === null ||
+      !checkout.currency
+    ) {
+      return;
+    }
+
+    await documentServices.finalizeCheckoutPayment({
+      transactionId,
+      sessionId: checkout.id,
+      purchaseId,
+      amount: checkout.amount_total,
+      currency: checkout.currency,
+      status:
+        checkout.payment_status === "paid"
+          ? "SUCCESS"
+          : checkout.status === "expired"
+            ? "FAILED"
+            : "PENDING",
+    });
+  } catch (error) {
+    // Le webhook reste la source de confirmation si le retour Stripe est indisponible.
+    console.error("Impossible de synchroniser le retour Stripe:", error);
   }
 }
 
