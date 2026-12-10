@@ -11,6 +11,7 @@ export const documentServices = {
     userId: string,
     paymentMethod: "stripe" | "kpay",
     personalizedDocumentId?: string,
+    personalizedDocumentKind?: "blank" | "personalized",
   ) {
     // ? Finding document to buy
     const document = await prisma.document.findUnique({
@@ -30,6 +31,12 @@ export const documentServices = {
     if (!document.customizable && personalizedDocumentId) {
       throw new Error("Ce document ne possède pas de version personnalisée.");
     }
+    if (document.customizable && !personalizedDocumentKind) {
+      throw new Error("Précisez si vous achetez la version vierge ou personnalisée.");
+    }
+    if (!document.customizable && personalizedDocumentKind) {
+      throw new Error("Ce document ne possède pas de version personnalisée.");
+    }
 
     return prisma.$transaction(async (transaction) => {
       let personalizedDocumentIdForPurchase: string | undefined;
@@ -43,11 +50,17 @@ export const documentServices = {
               documentId,
               purchase: null,
             },
-            select: { id: true },
+            select: { id: true, isBlank: true },
           });
 
         if (!personalizedDocument) {
           throw new Error("Document personnalisé introuvable ou déjà utilisé.");
+        }
+        if (
+          (personalizedDocumentKind === "blank") !==
+          personalizedDocument.isBlank
+        ) {
+          throw new Error("La version du document ne correspond pas à l'achat demandé.");
         }
         personalizedDocumentIdForPurchase = personalizedDocument.id;
       }
@@ -238,7 +251,9 @@ export const documentServices = {
       where: {
         userId,
         transactions: {
-          some: { status: { in: ["SUCCESS", "PENDING", "INITIATED"] } },
+          some: {
+            status: { in: ["SUCCESS", "PENDING", "INITIATED", "FAILED"] },
+          },
         },
       },
       select: {

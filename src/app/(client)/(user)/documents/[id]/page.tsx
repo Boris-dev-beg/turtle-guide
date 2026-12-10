@@ -48,7 +48,7 @@ export default async function DocumentPage({
     ? `/api/purchased-document/${encodeURIComponent(purchase.id)}#toolbar=0&navpanes=0&view=FitH`
     : versions.latestPreviewId
       ? `/api/personalized-document/${encodeURIComponent(versions.latestPreviewId)}#toolbar=0&navpanes=0&view=FitH`
-      : `${doc.contentUrl}#toolbar=0&navpanes=0&view=FitH`;
+      : `/api/document-preview/${encodeURIComponent(doc.id)}#toolbar=0&navpanes=0&view=FitH`;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">

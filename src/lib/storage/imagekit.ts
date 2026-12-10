@@ -53,6 +53,7 @@ export async function uploadPersonalizedPdf(input: {
   form.append("fileName", input.fileName);
   form.append("folder", input.folder);
   form.append("useUniqueFileName", "true");
+  form.append("isPrivateFile", "true");
 
   const response = await fetch(
     "https://upload.imagekit.io/api/v1/files/upload",
@@ -76,4 +77,34 @@ export async function uploadPersonalizedPdf(input: {
   }
 
   return { fileId: payload.fileId, url: payload.url };
+}
+
+/** Signe temporairement une URL ImageKit (notamment les PDF marqués privés). */
+export function signImageKitUrl(fileUrl: string, lifetimeSeconds = 300) {
+  const { privateKey } = getImageKitConfig();
+  const url = new URL(fileUrl);
+  if (
+    url.protocol !== "https:" ||
+    !url.hostname.endsWith(".imagekit.io") ||
+    url.username ||
+    url.password
+  ) {
+    return fileUrl;
+  }
+
+  const segments = url.pathname.split("/").filter(Boolean);
+  const imageKitId = segments.shift();
+  if (!imageKitId) {
+    throw new Error("URL ImageKit invalide pour la signature.");
+  }
+  const resourcePath = segments.length ? `${segments.join("/")}` : "";
+  const expiry = Math.floor(Date.now() / 1000) + lifetimeSeconds;
+  const signature = createHmac("sha1", privateKey)
+    .update(`${resourcePath}${expiry}`)
+    .digest("hex");
+  url.searchParams.delete("ik-t");
+  url.searchParams.delete("ik-s");
+  url.searchParams.set("ik-t", String(expiry));
+  url.searchParams.set("ik-s", signature);
+  return url.toString();
 }

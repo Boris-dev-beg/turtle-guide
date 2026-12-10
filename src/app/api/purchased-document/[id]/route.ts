@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import { documentServices } from "@/services/documents.service";
 import { NextRequest, NextResponse } from "next/server";
+import { signImageKitUrl } from "@/lib/storage/imagekit";
 
 export async function GET(
   request: NextRequest,
@@ -45,7 +46,11 @@ export async function GET(
     );
   }
 
-  const upstream = await fetch(sourceUrl, { cache: "no-store" });
+  const upstream = await fetch(signImageKitUrl(sourceUrl.toString()), {
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  });
   if (!upstream.ok) {
     return NextResponse.json(
       { error: "Le fichier est temporairement indisponible." },

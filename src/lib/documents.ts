@@ -14,7 +14,12 @@ import { documentServices } from "@/services/documents.service";
  * le formulaire ne transmet qu'un identifiant et la méthode.
  */
 export async function startDocumentPurchase(input: unknown) {
-  const { documentId, method, personalizedDocumentId } =
+  const {
+    documentId,
+    method,
+    personalizedDocumentId,
+    personalizedDocumentKind,
+  } =
     checkoutRequestSchema.parse(input);
   const session = await requireSession(`/documents/${documentId}`);
 
@@ -39,6 +44,7 @@ export async function startDocumentPurchase(input: unknown) {
       session.user.id,
       method === "card" ? "stripe" : "kpay",
       personalizedDocumentId,
+      personalizedDocumentKind,
     );
 
   if (method === "kpay") {

@@ -32,7 +32,12 @@ export default async function PurchasedDocumentsPage({
   }
   const purchases = await getPurchasedDocuments();
   const hasPendingPurchases = purchases.some(
-    (purchase) => purchase.paymentStatus !== "SUCCESS",
+    (purchase) =>
+      purchase.paymentStatus === "PENDING" ||
+      purchase.paymentStatus === "INITIATED",
+  );
+  const hasFailedPurchases = purchases.some(
+    (purchase) => purchase.paymentStatus === "FAILED",
   );
 
   return (
@@ -69,6 +74,12 @@ export default async function PurchasedDocumentsPage({
           </p>
         </>
       )}
+      {hasFailedPurchases && (
+        <p role="status" className="turtle-alert-info mt-5 text-sm">
+          Certains paiements n&apos;ont pas été confirmés. Vous pouvez réessayer
+          depuis la page du document concerné.
+        </p>
+      )}
 
       {purchases.length === 0 ? (
         <div className="mt-6 rounded-sm border border-border bg-card px-5 py-12 text-center">
@@ -102,7 +113,9 @@ export default async function PurchasedDocumentsPage({
                     <p className="mt-1 text-sm text-brand-ink-muted">
                       {purchase.paymentStatus === "SUCCESS"
                         ? `Acheté le ${formatPurchaseDate(purchase.purchaseDate)}${purchase.personalizedDocument ? " · Version personnalisée" : ""}`
-                        : "Paiement en attente de confirmation"}
+                        : purchase.paymentStatus === "FAILED"
+                          ? "Paiement non confirmé"
+                          : "Paiement en attente de confirmation"}
                     </p>
                   </div>
                 </div>
@@ -120,6 +133,13 @@ export default async function PurchasedDocumentsPage({
                     >
                       <Download className="size-5" aria-hidden="true" />
                     </a>
+                  ) : purchase.paymentStatus === "FAILED" ? (
+                    <Link
+                      href={`/documents/${encodeURIComponent(purchase.document.id)}?from=%2Fdocuments-achetes`}
+                      className="text-sm font-medium text-brand-green underline"
+                    >
+                      Réessayer
+                    </Link>
                   ) : (
                     <span className="text-xs text-brand-ink-muted">
                       Confirmation en cours

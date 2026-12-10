@@ -35,6 +35,8 @@ export default function PurchaseForm({
       documentId: document.id,
       method: "card",
       personalizedDocumentId,
+      personalizedDocumentKind:
+        purchaseKind === "original" ? undefined : purchaseKind,
     },
   });
 
@@ -43,7 +45,11 @@ export default function PurchaseForm({
   useEffect(() => {
     form.setValue("documentId", document.id);
     form.setValue("personalizedDocumentId", personalizedDocumentId);
-  }, [document.id, form, personalizedDocumentId]);
+    form.setValue(
+      "personalizedDocumentKind",
+      purchaseKind === "original" ? undefined : purchaseKind,
+    );
+  }, [document.id, form, personalizedDocumentId, purchaseKind]);
 
   const pending = form.formState.isSubmitting;
   const method = useWatch({ control: form.control, name: "method" });
