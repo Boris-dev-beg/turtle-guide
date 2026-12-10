@@ -112,6 +112,20 @@ export async function findPurchase(userId: string, docId: string) {
   return documentServices.findFirstPurchase(userId, docId);
 }
 
+/** Résout les PDF privés à afficher ou à proposer à l'achat pour ce compte. */
+export async function getUserDocumentVersions(userId: string, docId: string) {
+  const [latestPreview, latestCustomization, latestBlank] = await Promise.all([
+    documentServices.getLatestPersonalizedDocument(userId, docId),
+    documentServices.getLatestUserCustomization(userId, docId),
+    documentServices.getLatestBlankDocument(userId, docId),
+  ]);
+  return {
+    latestPreviewId: latestPreview?.id ?? null,
+    latestCustomizationId: latestCustomization?.id ?? null,
+    latestBlankId: latestBlank?.id ?? null,
+  };
+}
+
 /** Retourne à l'utilisateur connecté uniquement ses commandes dont le paiement a été confirmé. */
 export async function getPurchasedDocuments() {
   const session = await requireSession("/documents-achetes");

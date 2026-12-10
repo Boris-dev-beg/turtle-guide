@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import PurchaseForm from "./forms/PurchaseForm";
 import PersonalizationForm from "./forms/PersonalizationForm";
+import { useDocumentPreview } from "./DocumentPreviewContext";
 
 export function DocumentCTAs({
   document,
@@ -11,22 +12,37 @@ export function DocumentCTAs({
   purchaseId,
   isAuthenticated,
   alreadyPurchased,
+  initialPersonalizedDocumentId = null,
+  initialBlankDocumentId = null,
+  initialBlankDocumentIsPreviewed = false,
 }: {
   document: { id: string; name: string; price: number; customizable?: boolean };
   folderId: string | null;
-  purchaseId: string | null;
+  purchaseId?: string | null;
   isAuthenticated: boolean;
   alreadyPurchased: boolean;
+  initialPersonalizedDocumentId?: string | null;
+  initialBlankDocumentId?: string | null;
+  initialBlankDocumentIsPreviewed?: boolean;
 }) {
+  const preview = useDocumentPreview();
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [personalizedDocumentId, setPersonalizedDocumentId] = useState<
     string | undefined
-  >();
+  >(initialPersonalizedDocumentId ?? undefined);
   const [readyToPurchasePersonalized, setReadyToPurchasePersonalized] =
-    useState(false);
+    useState(Boolean(initialPersonalizedDocumentId));
+  const [blankDocumentId, setBlankDocumentId] = useState<string | undefined>(
+    initialBlankDocumentId ?? undefined,
+  );
+  const [isBlankPreviewCurrent, setIsBlankPreviewCurrent] = useState(
+    initialBlankDocumentIsPreviewed,
+  );
+  const [blankPreviewNotice, setBlankPreviewNotice] = useState(false);
   const [isGeneratingEmptyPersonalization, setIsGeneratingEmptyPersonalization] =
     useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
 
   if (alreadyPurchased) {
     return (
@@ -68,34 +84,57 @@ export function DocumentCTAs({
    * Sinon, on achète le document tel quel.
    */
   const handleBuyDocument = async () => {
-    if (document.customizable && folderId) {
+    if (document.customizable) {
+      setGenerationError(null);
       setIsGeneratingEmptyPersonalization(true);
       try {
+        if (blankDocumentId) {
+          if (!isBlankPreviewCurrent) {
+            preview?.setPreviewSrc(
+              `/api/personalized-document/${encodeURIComponent(blankDocumentId)}#toolbar=0&navpanes=0&view=FitH`,
+            );
+            setIsBlankPreviewCurrent(true);
+            setBlankPreviewNotice(true);
+            return;
+          }
+          setBlankPreviewNotice(false);
+          openPayment(blankDocumentId);
+          return;
+        }
         const res = await fetch("/api/generate-pdf", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            mode: "blank",
             docId: document.id,
-            folderId,
-            data: {
-              firstName: " ",
-              lastName: " ",
-              birthDate: "",
-              birthPlace: " ",
-              fatherName: " ",
-              motherName: " ",
-            },
+            ...(folderId ? { folderId } : {}),
           }),
         });
         if (!res.ok) {
-          // Échec (ex: casier judiciaire, dossier sans process) : achat tel quel.
-          openPayment();
+          const result = await res.json().catch(() => null);
+          setGenerationError(
+            result?.error ??
+              "Impossible de préparer le document vierge. Aucun paiement n'a été lancé.",
+          );
           return;
         }
         const result = await res.json();
-        openPayment(result.personalizedDocumentId);
+        if (!result?.personalizedDocumentId) {
+          setGenerationError(
+            "La version vierge est introuvable. Aucun paiement n'a été lancé.",
+          );
+          return;
+        }
+        setBlankDocumentId(result.personalizedDocumentId);
+        preview?.setPreviewSrc(
+          `/api/personalized-document/${encodeURIComponent(result.personalizedDocumentId)}#toolbar=0&navpanes=0&view=FitH`,
+        );
+        setIsBlankPreviewCurrent(true);
+        setBlankPreviewNotice(true);
       } catch {
-        openPayment();
+        setGenerationError(
+          "Impossible de préparer le document vierge. Vérifiez votre connexion puis réessayez.",
+        );
       } finally {
         setIsGeneratingEmptyPersonalization(false);
       }
@@ -116,6 +155,17 @@ export function DocumentCTAs({
           ? "Préparation du document…"
           : "Acheter ce document"}
       </button>
+      {generationError && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {generationError}
+        </p>
+      )}
+      {blankPreviewNotice && (
+        <p role="status" className="mt-2 text-sm text-brand-ink-muted">
+          La version vierge est prête et affichée dans l&apos;aperçu. Vérifiez-la,
+          puis cliquez de nouveau sur « Acheter ce document » pour payer.
+        </p>
+      )}
 
       {/* La personnalisation nécessite un dossier pour connaître le motif et les étapes. */}
       {document.customizable && folderId && (
@@ -159,6 +209,11 @@ export function DocumentCTAs({
         onComplete={(id) => {
           setPersonalizedDocumentId(id);
           setReadyToPurchasePersonalized(true);
+          preview?.setPreviewSrc(
+            `/api/personalized-document/${encodeURIComponent(id)}#toolbar=0&navpanes=0&view=FitH`,
+          );
+          setIsBlankPreviewCurrent(false);
+          setBlankPreviewNotice(false);
           setCustomizationOpen(false);
         }}
         requiresFiliation={/casier judiciaire/i.test(document.name)}

@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { DocumentCTAs } from "./_components/DocumentCTAs";
 import { getSession } from "@/lib/session";
-import { findPurchase } from "@/lib/documents";
+import { findPurchase, getUserDocumentVersions } from "@/lib/documents";
 import { formatPrice } from "./_components/Constantes/Globalconsts";
+import { DocumentPreviewProvider } from "./_components/DocumentPreviewContext";
+import { DocumentPreview } from "./_components/DocumentPreview";
 
 export default async function DocumentPage({
   params,
@@ -24,7 +25,19 @@ export default async function DocumentPage({
   if (!doc) notFound();
 
   const session = await getSession();
-  const purchase = session ? await findPurchase(session.user.id, doc.id) : null;
+  const [purchase, versions] = session
+    ? await Promise.all([
+        findPurchase(session.user.id, doc.id),
+        getUserDocumentVersions(session.user.id, doc.id),
+      ])
+    : [
+        null,
+        {
+          latestPreviewId: null,
+          latestCustomizationId: null,
+          latestBlankId: null,
+        },
+      ];
   const alreadyPurchased = Boolean(purchase);
 
   const backHref =
@@ -33,7 +46,9 @@ export default async function DocumentPage({
   // Les visiteurs voient le modèle avant achat; après achat, l'aperçu passe par la route qui vérifie la commande.
   const previewSrc = purchase
     ? `/api/purchased-document/${encodeURIComponent(purchase.id)}#toolbar=0&navpanes=0&view=FitH`
-    : `${doc.contentUrl}#toolbar=0&navpanes=0&view=FitH`;
+    : versions.latestPreviewId
+      ? `/api/personalized-document/${encodeURIComponent(versions.latestPreviewId)}#toolbar=0&navpanes=0&view=FitH`
+      : `${doc.contentUrl}#toolbar=0&navpanes=0&view=FitH`;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
@@ -63,6 +78,7 @@ export default async function DocumentPage({
         </p>
       )}
 
+      <DocumentPreviewProvider initialSrc={previewSrc}>
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <aside className="order-first lg:order-last">
           <div className="rounded-lg border border-border bg-card p-4 lg:sticky lg:top-24">
@@ -82,6 +98,11 @@ export default async function DocumentPage({
               purchaseId={purchase?.id ?? null}
               isAuthenticated={!!session}
               alreadyPurchased={alreadyPurchased}
+              initialPersonalizedDocumentId={versions.latestCustomizationId}
+              initialBlankDocumentId={versions.latestBlankId}
+              initialBlankDocumentIsPreviewed={
+                !purchase && versions.latestBlankId === versions.latestPreviewId
+              }
             />
 
             {doc.legalWarning && (
@@ -92,31 +113,9 @@ export default async function DocumentPage({
           </div>
         </aside>
 
-        <section aria-label={`Aperçu de ${doc.name}`}>
-          {/* Desktop */}
-          <iframe
-            src={previewSrc}
-            title={`Aperçu du document : ${doc.name}`}
-            className="hidden h-[80vh] w-full rounded-lg border border-border bg-card md:block"
-          />
-
-          {/* Mobile */}
-          <div className="rounded-lg border border-border bg-card p-4 md:hidden">
-            <p className="text-lg text-brand-ink">
-              Consultez l&apos;aperçu du modèle avant de poursuivre.
-            </p>
-            <a
-              href={previewSrc}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline mt-3 min-h-12 w-full text-lg"
-            >
-              <ExternalLink className="size-4" />
-              Ouvrir l&apos;aperçu PDF
-            </a>
-          </div>
-        </section>
+        <DocumentPreview documentName={doc.name} />
       </div>
+      </DocumentPreviewProvider>
     </main>
   );
 }

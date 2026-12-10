@@ -15,11 +15,20 @@ export const documentServices = {
     // ? Finding document to buy
     const document = await prisma.document.findUnique({
       where: { id: documentId },
-      select: { id: true, name: true, price: true },
+      select: { id: true, name: true, price: true, customizable: true },
     });
 
     if (!document) {
       throw new Error("Document introuvable");
+    }
+
+    if (document.customizable && !personalizedDocumentId) {
+      throw new Error(
+        "Une version vierge ou personnalisée doit être préparée avant le paiement.",
+      );
+    }
+    if (!document.customizable && personalizedDocumentId) {
+      throw new Error("Ce document ne possède pas de version personnalisée.");
     }
 
     return prisma.$transaction(async (transaction) => {
@@ -257,6 +266,43 @@ export const documentServices = {
       select: {
         document: { select: { name: true, contentUrl: true } },
         personalizedDocument: { select: { imageKitUrl: true } },
+      },
+    });
+  },
+
+  /** Retourne le dernier PDF personnalisé appartenant au compte pour l'aperçu. */
+  async getLatestPersonalizedDocument(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId },
+      select: { id: true, isBlank: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async getLatestBlankDocument(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId, isBlank: true },
+      select: { id: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  /** Retourne la dernière version remplie à proposer à l'achat personnalisé. */
+  async getLatestUserCustomization(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId, isBlank: false },
+      select: { id: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  /** Lit un PDF prévisualisable uniquement par son propriétaire, avant achat. */
+  async getPersonalizedDocumentForPreview(id: string, userId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { id, userId },
+      select: {
+        imageKitUrl: true,
+        document: { select: { name: true } },
       },
     });
   },
