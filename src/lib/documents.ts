@@ -46,7 +46,7 @@ export async function startDocumentPurchase(input: unknown) {
       const checkoutUrl = await createKpayGatewayPayment({
         amount: Number(document.price),
         externalId: payment.reference,
-        returnUrl: `${appUrl}/documents/${document.id}?payment=kpay_pending`,
+        returnUrl: `${appUrl}/documents-achetes`,
         description: `Achat du document : ${document.name}`,
         credentials: kpayCredentials!,
       });
@@ -87,7 +87,7 @@ export async function startDocumentPurchase(input: unknown) {
         userId: session.user.id,
         method,
       },
-      success_url: `${appUrl}/documents/${document.id}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${appUrl}/documents-achetes`,
       cancel_url: `${appUrl}/documents/${document.id}?payment=cancelled`,
     });
 
