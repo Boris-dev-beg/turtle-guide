@@ -5,7 +5,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { ArrowRight } from "lucide-react";
@@ -218,7 +217,7 @@ export default function PersonalizationForm({
           )}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
+            <button
               type="button"
               onClick={() => {
                 if (stepIndex === 0) {
@@ -230,27 +229,27 @@ export default function PersonalizationForm({
               className="btn btn-outline min-h-12 text-lg"
             >
               {stepIndex === 0 ? "Fermer" : "Retour"}
-            </Button>
+            </button>
 
             {requiresFiliation && stepIndex < totalSteps - 1 ? (
-              <Button
+              <button
                 type="button"
                 onClick={nextStep}
                 className="btn btn-primary min-h-12 text-lg"
               >
                 Suivant
                 <ArrowRight className="size-4" />
-              </Button>
+              </button>
             ) : (
-              <Button
+              <button
                 type="submit"
                 disabled={formState.isSubmitting}
                 className="btn btn-primary min-h-12 text-lg"
               >
                 {formState.isSubmitting
-                  ? "Préparation de la personalisation…"
+                  ? "Personalisation…"
                   : "Personnaliser le document"}
-              </Button>
+              </button>
             )}
           </div>
         </form>

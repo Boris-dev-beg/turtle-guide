@@ -43,7 +43,7 @@ export default function FolderDetailsPage({
   // ? RESTART
   const [wantToRestart, setWantToRestart] = useState(false);
   const [isRestarting, setIsRestarting] = useState(false);
-  
+
   const [wantToSeeDetails, setWantToSeeDetails] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
 
@@ -82,15 +82,15 @@ export default function FolderDetailsPage({
     router.push("/diagnostic");
   };
 
-  const seeDetails = () =>{
-    if(folder.process?.steps){
-      setWantToSeeDetails.bind(null, true)
-    }else{
+  const seeDetails = () => {
+    if (folder.process?.steps) {
+      setWantToSeeDetails.bind(null, true);
+    } else {
       toast.info("Impossible de voir les details", {
-        description: "Terminez votre dossier pour voir les détails"
+        description: "Terminez votre dossier pour voir les détails",
       });
     }
-  }
+  };
 
   // ? Restart Folder
   const handleRestartDiagnostic = async () => {
@@ -251,7 +251,7 @@ export default function FolderDetailsPage({
         <div className="min-w-0 space-y-5">
           {/*  Steps */}
           <ProcesSteps
-          folderId={folder.id}
+            folderId={folder.id}
             process={folder.process}
             status={folder.status}
             folderLocationId={folder.locationId}
@@ -276,8 +276,8 @@ export default function FolderDetailsPage({
             </h2>
 
             <button
-            className="btn btn-outline"
-            type="button"
+              className="btn btn-outline"
+              type="button"
               onClick={seeDetails}
             >
               Voir les détails

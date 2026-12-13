@@ -62,7 +62,8 @@ export default async function PurchasedDocumentsPage({
 
       {payment === "pending" && (
         <p role="status" className="turtle-alert-info mt-5 text-sm">
-          KPay traite votre paiement. La liste se mettra à jour dès sa confirmation.
+          KPay traite votre paiement. La liste se mettra à jour dès sa
+          confirmation.
         </p>
       )}
       {hasPendingPurchases && (
@@ -70,7 +71,8 @@ export default async function PurchasedDocumentsPage({
           <PurchasedDocumentsRefresh pending />
           <p role="status" className="turtle-alert-info mt-5 text-sm">
             Un paiement est en attente de confirmation. Cette page se met à jour
-            automatiquement ; le téléchargement sera disponible après confirmation.
+            automatiquement ; le téléchargement sera disponible après
+            confirmation.
           </p>
         </>
       )}

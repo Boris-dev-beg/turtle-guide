@@ -78,7 +78,6 @@ export async function startDocumentPurchase(input: unknown) {
           quantity: 1,
           price_data: {
             currency: "xaf",
-            // XAF is zero-decimal: the FCFA integer is sent unchanged.
             unit_amount: Number(document.price),
             product_data: {
               name: document.name,
@@ -147,7 +146,6 @@ export async function confirmStripePurchaseFromReturn(
             : "PENDING",
     });
   } catch (error) {
-    // Le webhook reste la source de confirmation si le retour Stripe est indisponible.
     console.error("Impossible de synchroniser le retour Stripe:", error);
   }
 }

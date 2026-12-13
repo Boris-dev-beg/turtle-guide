@@ -43,7 +43,7 @@ export default async function DocumentPage({
   const backHref =
     from?.startsWith("/") && !from.startsWith("//") ? from : "/folders";
 
-  // Les visiteurs voient le modèle avant achat; après achat, l'aperçu passe par la route qui vérifie la commande.
+  // ? Voire l'aperçu du modèle avant achat; après achat, l'aperçu passe par la route qui vérifie la commande.
   const previewSrc = purchase
     ? `/api/purchased-document/${encodeURIComponent(purchase.id)}#toolbar=0&navpanes=0&view=FitH`
     : versions.latestPreviewId

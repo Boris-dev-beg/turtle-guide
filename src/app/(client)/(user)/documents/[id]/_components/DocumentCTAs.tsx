@@ -43,8 +43,10 @@ export function DocumentCTAs({
     initialBlankDocumentIsPreviewed,
   );
   const [blankPreviewNotice, setBlankPreviewNotice] = useState(false);
-  const [isGeneratingEmptyPersonalization, setIsGeneratingEmptyPersonalization] =
-    useState(false);
+  const [
+    isGeneratingEmptyPersonalization,
+    setIsGeneratingEmptyPersonalization,
+  ] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
 
   if (alreadyPurchased) {
@@ -171,8 +173,9 @@ export function DocumentCTAs({
       )}
       {blankPreviewNotice && (
         <p role="status" className="mt-2 text-sm text-brand-ink-muted">
-          La version vierge est prête et affichée dans l&apos;aperçu. Vérifiez-la,
-          puis cliquez de nouveau sur « Acheter le document vierge » pour payer.
+          La version vierge est prête et affichée dans l&apos;aperçu.
+          Vérifiez-la, puis cliquez de nouveau sur « Acheter le document vierge
+          » pour payer.
         </p>
       )}
 
