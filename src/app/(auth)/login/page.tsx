@@ -1,7 +1,7 @@
 import Link from "next/link";
 import LoginForm from "./_components/form";
 import SocialNetwork from "./_components/SocialNetwork";
-import AuthRedirectNotice from "./_components/AuthRedirectNotice";
+import {AuthRedirectNotice} from "./_components/AuthRedirectNotice";
 import { getSafeCallbackUrl } from "@/lib/auth/callback-url";
 
 /** Valide la destination de retour avant de la transmettre aux composants client du formulaire. */
@@ -10,7 +10,7 @@ export default async function page({ searchParams }: { searchParams: Promise<Rec
   const rawCallback = Array.isArray(params.callbackUrl) ? params.callbackUrl[0] : params.callbackUrl;
   const callbackUrl = rawCallback ? getSafeCallbackUrl(rawCallback) : undefined;
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 rounded-sm border border-border bg-card p-5 sm:p-8">
+    <div className="relative mx-auto flex w-full max-w-md flex-col gap-4 rounded-sm border border-border bg-card p-5 sm:p-8">
       <AuthRedirectNotice />
       {/* Header */}
       <div className="space-y-2">

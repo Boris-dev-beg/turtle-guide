@@ -13,7 +13,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 /** Valide la connexion et conserve la destination locale demandée, notamment une invitation admin. */
-export default function LoginForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
+export default function LoginForm({
+  callbackUrl = "/",
+}: {
+  callbackUrl?: string;
+}) {
   // ! States
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -33,7 +37,11 @@ export default function LoginForm({ callbackUrl = "/" }: { callbackUrl?: string 
   const onSubmit = async (data: LoginFormType) => {
     toast.loading("Vérification de vos identifiants...", { id: "login" });
     try {
-      const result = await login.mutateAsync({ ...data, rememberMe, callbackUrl });
+      const result = await login.mutateAsync({
+        ...data,
+        rememberMe,
+        callbackUrl,
+      });
 
       if (result.error) {
         if (result.error.status === 403) {
