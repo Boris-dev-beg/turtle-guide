@@ -4,6 +4,7 @@ import { EntryZone } from "../../../_components/shared/entry";
 import Form_layout from "../layout/form_layout";
 import { ArrowRight, ChevronLeft, Mail } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
+import { useState } from "react";
 import {
   AccountVerificationSchema,
   AccountVerificationSchemaType,
@@ -12,6 +13,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForgotPasswordStore } from "../../_store/forgotPassword.store";
 import { toast } from "sonner";
+import AuthNotice from "@/components/auth/AuthNotice";
+import type { AuthNoticeVariant } from "@/lib/auth/auth-notice";
 
 export default function AccountVerification({
   OnClick,
@@ -20,6 +23,11 @@ export default function AccountVerification({
 }) {
   // ! States
   const setEmail = useForgotPasswordStore((state) => state.setEmail);
+  const [notice, setNotice] = useState<{
+    variant: AuthNoticeVariant;
+    title: string;
+    description: string;
+  } | null>(null);
   const form = useForm<AccountVerificationSchemaType>({
     resolver: zodResolver(AccountVerificationSchema),
     mode: "onChange",
@@ -32,6 +40,7 @@ export default function AccountVerification({
   const { requestPasswordReset } = useAuth();
 
   const handleSubmit = async (data: AccountVerificationSchemaType) => {
+    setNotice(null);
     toast.loading("Envoi de la demande de réinitialisation...", {
       id: "password-reset",
     });
@@ -39,6 +48,12 @@ export default function AccountVerification({
       await requestPasswordReset.mutateAsync(data.email);
 
       setEmail(data.email);
+      setNotice({
+        variant: "success",
+        title: "Lien envoyé",
+        description:
+          "Un code de réinitialisation vient d'être envoyé à votre adresse.",
+      });
       toast.success(
         "Un code de réinitialisation vient d'être envoyé à votre adresse.",
         {
@@ -47,6 +62,12 @@ export default function AccountVerification({
       );
       OnClick();
     } catch (error) {
+      setNotice({
+        variant: "error",
+        title: "Échec d'envoi",
+        description:
+          "Impossible d'envoyer le code. Vérifiez votre adresse et réessayez.",
+      });
       toast.error(
         "Impossible d'envoyer le code. Vérifiez votre adresse et réessayez.",
         {
@@ -65,6 +86,7 @@ export default function AccountVerification({
           de réinitialisation."
       icon={Mail}
     >
+      {notice && <AuthNotice {...notice} onDismiss={() => setNotice(null)} />}
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
         <Controller
           name="email"

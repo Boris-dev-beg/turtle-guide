@@ -11,14 +11,22 @@ import {
   CodeOTPSchemaType,
 } from "@/app/(auth)/forgotPassword/schema/forgotPassword.schema";
 import { Controller, useForm } from "react-hook-form";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import AuthNotice from "@/components/auth/AuthNotice";
+import type { AuthNoticeVariant } from "@/lib/auth/auth-notice";
 
 export default function CodeVerfication({ OnClick }: { OnClick: () => void }) {
   // ! States
   const { requestPasswordReset, verifyPasswordOtp } = useAuth();
   const email = useForgotPasswordStore((state) => state.email);
   const setOtp = useForgotPasswordStore((state) => state.setOtp);
+  const [notice, setNotice] = useState<{
+    variant: AuthNoticeVariant;
+    title: string;
+    description: string;
+  } | null>(null);
   const form = useForm<CodeOTPSchemaType>({
     resolver: zodResolver(CodeOTPSchema),
     mode: "onChange",
@@ -29,6 +37,7 @@ export default function CodeVerfication({ OnClick }: { OnClick: () => void }) {
 
   // ! Functions
   const handleVerify = async (data: CodeOTPSchemaType) => {
+    setNotice(null);
     toast.loading("Vérification du code...", { id: "password-reset" });
     try {
       const otp = data.code;
@@ -38,11 +47,21 @@ export default function CodeVerfication({ OnClick }: { OnClick: () => void }) {
       });
 
       setOtp(otp);
+      setNotice({
+        variant: "success",
+        title: "Code vérifié",
+        description: "Choisissez votre nouveau mot de passe.",
+      });
       toast.success("Code vérifié. Choisissez votre nouveau mot de passe.", {
         id: "password-reset",
       });
       OnClick();
     } catch (error) {
+      setNotice({
+        variant: "error",
+        title: "Code invalide",
+        description: "Code invalide ou expiré. Demandez un nouveau code.",
+      });
       toast.error("Code invalide ou expiré. Demandez un nouveau code.", {
         id: "password-reset",
       });
@@ -64,6 +83,7 @@ export default function CodeVerfication({ OnClick }: { OnClick: () => void }) {
       }
       icon={MailCheck}
     >
+      {notice && <AuthNotice {...notice} onDismiss={() => setNotice(null)} />}
       <>
         <form className="space-y-5">
           <Controller
@@ -89,15 +109,26 @@ export default function CodeVerfication({ OnClick }: { OnClick: () => void }) {
               variant="link"
               disabled={requestPasswordReset.isPending}
               onClick={async () => {
+                setNotice(null);
                 toast.loading("Envoi d'un nouveau code...", {
                   id: "password-reset",
                 });
                 try {
                   await requestPasswordReset.mutateAsync(email);
+                  setNotice({
+                    variant: "success",
+                    title: "Code renvoyé",
+                    description: "Un nouveau code vient d'être envoyé.",
+                  });
                   toast.success("Un nouveau code vient d'être envoyé.", {
                     id: "password-reset",
                   });
                 } catch (error) {
+                  setNotice({
+                    variant: "error",
+                    title: "Échec d'envoi",
+                    description: "Impossible de renvoyer le code. Réessayez.",
+                  });
                   toast.error("Impossible de renvoyer le code. Réessayez.", {
                     id: "password-reset",
                   });
