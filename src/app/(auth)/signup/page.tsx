@@ -1,6 +1,9 @@
 import SingUpForm from "./_components/form";
 import Link from "next/link";
 import SocialNetwork from "../login/_components/SocialNetwork";
+import AuthNotice from "@/components/auth/AuthNotice";
+import { AuthNoticeToast } from "@/components/auth/AuthNoticeToast";
+import { getAuthNoticeFromParams } from "@/lib/auth/auth-notice";
 import { getSafeCallbackUrl } from "@/lib/auth/callback-url";
 
 /** Conserve une destination interne validée pendant l'inscription afin de reprendre le parcours demandé. */
@@ -8,8 +11,30 @@ export default async function page({ searchParams }: { searchParams: Promise<Rec
   const params = await searchParams;
   const rawCallback = Array.isArray(params.callbackUrl) ? params.callbackUrl[0] : params.callbackUrl;
   const callbackUrl = rawCallback ? getSafeCallbackUrl(rawCallback, "/profile") : undefined;
+
+  const asString = (value: string | string[] | undefined): string | undefined =>
+    Array.isArray(value) ? value[0] : value;
+
+  /* Avis global d'authentification : même composant, message adapté au résultat (query params). */
+  const authNotice = getAuthNoticeFromParams({
+    signup: asString(params.signup),
+    oauth: asString(params.oauth),
+    authError: asString(params.authError),
+    verified: asString(params.verified),
+  });
+
   return (
     <div className="mx-auto flex w-full max-w-md flex-col rounded-sm border border-border bg-card p-5 sm:p-8">
+      {authNotice && (
+        <>
+          <AuthNoticeToast
+            variant={authNotice.variant}
+            title={authNotice.title}
+            description={authNotice.description}
+          />
+          <AuthNotice {...authNotice} />
+        </>
+      )}
       {/* Header */}
       <div className="space-y-2">
         <div>

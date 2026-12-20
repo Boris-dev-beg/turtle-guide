@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import AuthNotice from "@/components/auth/AuthNotice";
 
 /** Valide la connexion et conserve la destination locale demandée, notamment une invitation admin. */
 export default function LoginForm({
@@ -21,20 +22,17 @@ export default function LoginForm({
   // ! States
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
   const router = useRouter();
   const { login } = useAuth();
-  const {
-    handleSubmit,
-    control,
-    setError,
-    formState: { errors },
-  } = useForm<LoginFormType>({
+  const { handleSubmit, control } = useForm<LoginFormType>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
   });
 
   // ! Functions
   const onSubmit = async (data: LoginFormType) => {
+    setFormError(null);
     toast.loading("Vérification de vos identifiants...", { id: "login" });
     try {
       const result = await login.mutateAsync({
@@ -49,18 +47,15 @@ export default function LoginForm({
             "Votre email n'est pas encore vérifié. Un nouveau lien de vérification vient d'être envoyé à votre adresse.",
             { id: "login" },
           );
-          setError("root", {
-            message: "Vérifiez votre email avant de vous connecter.",
-          });
+          setFormError("Vérifiez votre email avant de vous connecter.");
         } else {
           toast.error(
             "Connexion impossible. Vérifiez vos informations ou créez un compte.",
             { id: "login" },
           );
-          setError("root", {
-            message:
-              "Connexion impossible. Vérifiez vos informations ou créez un compte.",
-          });
+          setFormError(
+            "Connexion impossible. Vérifiez vos informations ou créez un compte.",
+          );
         }
         return;
       }
@@ -78,7 +73,14 @@ export default function LoginForm({
   // ! Render
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
-      {errors.root && <p className="text-red-500">{errors.root.message}</p>}
+      {formError && (
+        <AuthNotice
+          variant="error"
+          title="Connexion impossible"
+          description={formError}
+          onDismiss={() => setFormError(null)}
+        />
+      )}
       <Controller
         name="email"
         control={control}
