@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   LockKeyhole,
   Scale,
+  Settings2,
   Shield,
   ShieldAlert,
   Timer,
@@ -208,5 +209,5 @@ export const LinksDashboard = [
       { label: "Transactions", href: "/admin/stats?tab=transactions" },
     ],
   },
-  { icon: LayoutDashboard, label: "Paramètre", href: "/admin/settings" },
+  { icon: Settings2, label: "Paramètres", href: "/admin/settings" },
 ];

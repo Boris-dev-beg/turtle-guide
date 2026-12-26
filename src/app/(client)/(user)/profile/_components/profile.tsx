@@ -6,6 +6,7 @@ import { User } from "better-auth";
 import Image from "next/image";
 import Link from "next/link";
 import { Download } from "lucide-react";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 
 export default function Profile({
   user,
@@ -113,6 +114,17 @@ export default function Profile({
           <span>Voir mes documents achetés</span>
           <Download className="size-4" aria-hidden="true" />
         </Link>
+      </section>
+
+      {/* Apparence */}
+      <section className="mt-4 rounded-2xl border bg-card p-5">
+        <div className="mb-4">
+          <h2 className="font-bold text-lg">Apparence</h2>
+          <p className="mt-1 text-muted-foreground">
+            Choisissez le thème utilisé dans toute l’application.
+          </p>
+        </div>
+        <ThemeToggle />
       </section>
 
       {/* Zone sensible */}
