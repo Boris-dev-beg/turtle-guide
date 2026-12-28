@@ -23,6 +23,7 @@ type AlertForModeration = {
   title: string;
   description: string;
   publicationDate: Date;
+  status: "PENDING" | "APPROVED";
   step: {
     id: string;
     title: string;
@@ -38,10 +39,17 @@ export default function AlertFrauds({
 }: {
   alerts: AlertForModeration[];
 }) {
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved">("all");
   const [selectedAlert, setSelectedAlert] = useState<AlertForModeration | null>(
     null,
   );
+  const pendingCount = alerts.filter((alert) => alert.status === "PENDING").length;
+  const approvedCount = alerts.filter((alert) => alert.status === "APPROVED").length;
+  const filteredAlerts = alerts.filter((alert) => {
+    if (statusFilter === "pending") return alert.status === "PENDING";
+    if (statusFilter === "approved") return alert.status === "APPROVED";
+    return true;
+  });
   return (
     <>
       {/* Filtres */}
@@ -53,28 +61,21 @@ export default function AlertFrauds({
                 value="all"
                 className={`p-2 text-base ${statusFilter == "all" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
-                Tous ({alerts ? alerts.length : 0})
+                Tous ({alerts.length})
               </TabsTrigger>
 
               <TabsTrigger
                 value="pending"
-                className={`p-2 text-base ${statusFilter == "pending" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
+                className={`p-2 text-base ${statusFilter === "pending" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
-                En attente (0)
+                En attente ({pendingCount})
               </TabsTrigger>
 
               <TabsTrigger
                 value="approved"
-                className={`p-2 text-base ${statusFilter == "approved" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
+                className={`p-2 text-base ${statusFilter === "approved" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
-                Approuvées (0)
-              </TabsTrigger>
-
-              <TabsTrigger
-                value="rejected"
-                className={`p-2 text-base ${statusFilter == "rejected" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
-              >
-                Rejetées (0)
+                Approuvées ({approvedCount})
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -91,17 +92,19 @@ export default function AlertFrauds({
           </tr>
         </thead>
         <tbody>
-          {alerts.length === 0 ? (
+          {filteredAlerts.length === 0 ? (
             <tr>
               <td
                 colSpan={4}
                 className="p-6 text-center text-base text-brand-ink-muted"
               >
-                Aucun signalement pour le moment.
+                {alerts.length === 0
+                  ? "Aucun signalement pour le moment."
+                  : `Aucun signalement ${statusFilter === "pending" ? "en attente" : "approuvé"}.`}
               </td>
             </tr>
           ) : (
-            alerts.map((alert) => (
+            filteredAlerts.map((alert) => (
                 <tr key={alert.id} className="border-b border-border">
                   <td className="px-4 py-3 align-top">
                     <div className="flex max-w-md flex-col">

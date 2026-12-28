@@ -5,7 +5,12 @@ import SectionLayout from "../_components/shared/SectionLayout";
 
 export default async function page() {
   const alerts = await prisma.fraudAlert.findMany({
-    include: {
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      publicationDate: true,
+      status: true,
       step: {
         select: {
           id: true,
