@@ -43,13 +43,18 @@ export default function UserDetailsDialog({
     if (data || loading) return;
     setLoading(true);
     setError("");
-    const result = await getAdminUserDetail({ userId });
-    if (result.success && result.data) {
-      setData(result.data);
-    } else {
-      setError(result.success ? "Cet utilisateur n'existe plus." : result.message);
+    try {
+      const result = await getAdminUserDetail({ userId });
+      if (result.success && result.data) {
+        setData(result.data);
+      } else {
+        setError(result.success ? "Cet utilisateur n'existe plus." : result.message);
+      }
+    } catch {
+      setError("Le profil utilisateur ne peut pas être chargé pour le moment.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

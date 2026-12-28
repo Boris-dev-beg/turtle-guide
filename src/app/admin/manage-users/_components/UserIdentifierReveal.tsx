@@ -23,14 +23,19 @@ export default function UserIdentifierReveal({
       return;
     }
     setPending(true);
-    const result = await revealAdminUserIdentifier({ userId });
-    if (result.success) {
-      setIdentifier(result.identifier);
-      toast.success("Consultation enregistrée dans le journal d’audit.");
-    } else {
-      toast.error(result.message);
+    try {
+      const result = await revealAdminUserIdentifier({ userId });
+      if (result.success) {
+        setIdentifier(result.identifier);
+        toast.success("Consultation enregistrée dans le journal d’audit.");
+      } else {
+        toast.error(result.message);
+      }
+    } catch {
+      toast.error("La consultation n'a pas pu être enregistrée. Réessayez.");
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   };
 
   return (

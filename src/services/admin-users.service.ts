@@ -6,7 +6,6 @@ export type AdminUserRow = {
   id: string;
   name: string;
   email: string;
-  image: string | null;
   emailVerified: boolean;
   createdAt: string;
   role: "Utilisateur" | "Administrateur";
@@ -63,7 +62,6 @@ export async function getAdminUsersPageData(
       id: true,
       name: true,
       email: true,
-      image: true,
       emailVerified: true,
       createdAt: true,
       administrator: { select: { accessLevel: true } },
@@ -105,7 +103,6 @@ export async function getAdminUsersPageData(
       id: user.id,
       name: user.name,
       email: user.email,
-      image: user.image,
       emailVerified: user.emailVerified,
       createdAt: user.createdAt.toISOString(),
       role: user.administrator?.accessLevel === "ADMIN" ? "Administrateur" : "Utilisateur",
@@ -124,7 +121,6 @@ export async function getAdminUsersPageData(
 export type AdminUserDetailData = {
   name: string;
   email: string;
-  image: string | null;
   emailVerified: boolean;
   createdAt: string;
   role: "Utilisateur" | "Administrateur";
@@ -153,7 +149,6 @@ export async function getAdminUserDetailData(userId: string): Promise<AdminUserD
       id: true,
       name: true,
       email: true,
-      image: true,
       emailVerified: true,
       createdAt: true,
       administrator: { select: { accessLevel: true } },
@@ -197,7 +192,6 @@ export async function getAdminUserDetailData(userId: string): Promise<AdminUserD
   return {
     name: user.name,
     email: user.email,
-    image: user.image,
     emailVerified: user.emailVerified,
     createdAt: user.createdAt.toISOString(),
     role: user.administrator?.accessLevel === "ADMIN" ? "Administrateur" : "Utilisateur",
