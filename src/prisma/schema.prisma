@@ -36,6 +36,7 @@ enum InvitationStatus {
 enum FraudAlertStatus {
   PENDING
   APPROVED
+  REJECTED
 }
 
 model User {
