@@ -33,7 +33,7 @@ export default function ProcessRow({
 }) {
   const isExpanded = expanded.has(process.id) || Boolean(query.trim());
   return (
-    <article className="p-4 sm:p-5">
+    <article id={`process-${process.id}`} className="scroll-mt-24 p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 gap-3">
           <Button

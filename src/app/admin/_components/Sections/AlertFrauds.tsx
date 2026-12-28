@@ -1,25 +1,40 @@
 "use client";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import Link from "next/link";
+import { ArrowUpRight, Building2, FileText, Search } from "lucide-react";
 import { useState } from "react";
+
+type AlertForModeration = {
+  id: string;
+  title: string;
+  description: string;
+  publicationDate: Date;
+  step: {
+    id: string;
+    title: string;
+    description: string;
+    administrativeBody: { name: string } | null;
+    documents: { id: string; name: string }[];
+    process: { id: string; title: string; description: string };
+  };
+};
 
 export default function AlertFrauds({
   alerts,
 }: {
-  alerts: ({
-    step: {
-      title: string;
-      process: {
-        title: string;
-      };
-    };
-  } & {
-    id: string;
-    title: string;
-    description: string;
-    publicationDate: Date;
-  })[];
+  alerts: AlertForModeration[];
 }) {
   const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedAlert, setSelectedAlert] = useState<AlertForModeration | null>(
+    null,
+  );
   return (
     <>
       {/* Filtres */}
@@ -58,51 +73,163 @@ export default function AlertFrauds({
           </Tabs>
         </div>
       </div>
-      <table className="w-full m-2 p-4 border-2 border-border">
-        <thead className="*:h-15 *:border-b-2 *:border-border font-black text-lg">
+      <div className="overflow-x-auto rounded-md border border-border bg-card">
+      <table className="w-full min-w-3xl">
+        <thead className="*:h-15 *:border-b-2 *:border-border font-black text-left text-base">
           <tr>
-            <th>Titre & Description</th>
-            <th>Contexte</th>
-            <th>Date de signalement</th>
+            <th className="px-4">Signalement</th>
+            <th className="px-4">Étape concernée</th>
+            <th className="px-4">Date de signalement</th>
+            <th className="px-4">Détail</th>
           </tr>
         </thead>
-        {alerts.length === 0 ? (
-          <p className="rounded-sm border border-border bg-card p-6 text-base text-brand-ink-muted">
-            Aucun signalement pour le moment.
-          </p>
-        ) : (
-          <tbody>
-            <>
-              {alerts.map((alert) => (
+        <tbody>
+          {alerts.length === 0 ? (
+            <tr>
+              <td
+                colSpan={4}
+                className="p-6 text-center text-base text-brand-ink-muted"
+              >
+                Aucun signalement pour le moment.
+              </td>
+            </tr>
+          ) : (
+            alerts.map((alert) => (
                 <tr key={alert.id} className="border-b border-border">
-                  <td>
-                    <span className="bg-card p-2 sm:p-4 max-w-md flex flex-col">
-                      <h2 className="mt-2 font-display text-2xl font-semibold text-brand-ink">
+                  <td className="px-4 py-3 align-top">
+                    <div className="flex max-w-md flex-col">
+                      <h2 className="font-semibold text-brand-ink">
                         {alert.title}
                       </h2>
-                      <p className="mt-2 whitespace-pre-wrap text-base leading-7 text-brand-ink-muted">
+                      <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-brand-ink-muted">
                         {alert.description}
                       </p>
-                    </span>
+                    </div>
                   </td>
-                  <td>
-                    <span className="border-l-2 border-border max-w-md flex flex-col p-2 gap-2">
+                  <td className="px-4 py-3 align-top">
+                    <span className="flex max-w-sm flex-col gap-1 text-sm">
                       <p>{alert.step.process.title}</p>
-                      <p>Etape: {alert.step.title}</p>
+                      <p className="text-brand-ink-muted">Étape : {alert.step.title}</p>
                     </span>
                   </td>
-                  <td>
+                  <td className="px-4 py-3 align-top text-sm text-brand-ink-muted">
                     {new Intl.DateTimeFormat("fr-FR", {
                       dateStyle: "medium",
                       timeStyle: "short",
                     }).format(alert.publicationDate)}
                   </td>
+                  <td className="px-4 py-3 align-top">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAlert(alert)}
+                      className="btn btn-outline min-h-10 gap-2 text-sm"
+                    >
+                      <Search className="size-4" aria-hidden="true" />
+                      Consulter
+                    </button>
+                  </td>
                 </tr>
-              ))}
-            </>
-          </tbody>
-        )}
+            ))
+          )}
+        </tbody>
       </table>
+      </div>
+
+      <Dialog
+        open={selectedAlert !== null}
+        onOpenChange={(open) => !open && setSelectedAlert(null)}
+      >
+        {selectedAlert && (
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="font-display text-2xl text-brand-ink">
+                Détail du signalement
+              </DialogTitle>
+              <DialogDescription>
+                Consultez le signalement et les informations de l’étape avant
+                de prendre une décision de modération.
+              </DialogDescription>
+            </DialogHeader>
+
+            <section className="space-y-2 rounded-md border border-border bg-muted/40 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-muted">
+                Signalement
+              </p>
+              <h2 className="text-lg font-semibold text-brand-ink">
+                {selectedAlert.title}
+              </h2>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-brand-ink-muted">
+                {selectedAlert.description}
+              </p>
+              <p className="pt-1 text-xs text-brand-ink-muted">
+                Reçu le{" "}
+                {new Intl.DateTimeFormat("fr-FR", {
+                  dateStyle: "long",
+                  timeStyle: "short",
+                }).format(selectedAlert.publicationDate)}
+              </p>
+            </section>
+
+            <section className="space-y-3 rounded-md border border-border p-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-muted">
+                  Démarche
+                </p>
+                <h3 className="mt-1 font-semibold text-brand-ink">
+                  {selectedAlert.step.process.title}
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-brand-ink-muted">
+                  {selectedAlert.step.process.description}
+                </p>
+              </div>
+              <div className="border-t border-border pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-muted">
+                  Étape signalée
+                </p>
+                <h4 className="mt-1 font-semibold text-brand-ink">
+                  {selectedAlert.step.title}
+                </h4>
+                <p className="mt-1 text-sm leading-6 text-brand-ink-muted">
+                  {selectedAlert.step.description}
+                </p>
+              </div>
+              {selectedAlert.step.administrativeBody && (
+                <p className="flex items-center gap-2 border-t border-border pt-3 text-sm text-brand-ink-muted">
+                  <Building2 className="size-4 shrink-0" aria-hidden="true" />
+                  {selectedAlert.step.administrativeBody.name}
+                </p>
+              )}
+              {selectedAlert.step.documents.length > 0 && (
+                <div className="border-t border-border pt-3">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-ink-muted">
+                    Documents liés à l’étape
+                  </p>
+                  <ul className="space-y-1">
+                    {selectedAlert.step.documents.map((document) => (
+                      <li
+                        key={document.id}
+                        className="flex items-center gap-2 text-sm text-brand-ink"
+                      >
+                        <FileText className="size-4 text-brand-green" aria-hidden="true" />
+                        {document.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+
+            <Link
+              href={`/admin/manage-content/processes&step?processId=${encodeURIComponent(selectedAlert.step.process.id)}#process-${encodeURIComponent(selectedAlert.step.process.id)}`}
+              className="btn btn-outline min-h-11 w-fit gap-2"
+              onClick={() => setSelectedAlert(null)}
+            >
+              Ouvrir la démarche complète
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </DialogContent>
+        )}
+      </Dialog>
     </>
   );
 }

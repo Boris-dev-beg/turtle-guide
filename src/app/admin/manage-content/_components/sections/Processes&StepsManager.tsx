@@ -18,6 +18,7 @@ import ProcessRow from "../ItemRows/ProcessRow";
 import { DeleteTarget, EditableStep } from "@/app/admin/types/types";
 import { formatCount } from "@/utils/functions";
 import ProcessAndStepDeleteDialog from "../Dialogs/ProcessAndStepDeleteDialog";
+import { useSearchParams } from "next/navigation";
 
 export default function ProcessesAndStepsManager({
   processes,
@@ -40,8 +41,15 @@ export default function ProcessesAndStepsManager({
   const [dialogError, setDialogError] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [formKey, setFormKey] = useState(0);
+  const searchParams = useSearchParams();
+  const focusedProcessId = searchParams.get("processId");
   const [expanded, setExpanded] = useState(
-    () => new Set(processes.map((process) => process.id)),
+    () =>
+      new Set(
+        processes
+          .filter((process) => process.id !== focusedProcessId)
+          .map((process) => process.id),
+      ),
   );
   const mutations = useAdminProcessesSteps();
   const totalSteps = processes.reduce(
