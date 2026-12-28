@@ -8,7 +8,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Link from "next/link";
-import { ArrowUpRight, Building2, FileText, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  CircleCheck,
+  FileText,
+  Search,
+  ShieldAlert,
+} from "lucide-react";
 import { useState } from "react";
 
 type AlertForModeration = {
@@ -217,6 +224,58 @@ export default function AlertFrauds({
                   </ul>
                 </div>
               )}
+            </section>
+
+            <section
+              aria-labelledby="fraud-review-guidance-title"
+              className="space-y-3 rounded-md border border-brand-green/30 bg-brand-green/5 p-4"
+            >
+              <div className="flex items-center gap-2">
+                <CircleCheck
+                  className="size-5 shrink-0 text-brand-green"
+                  aria-hidden="true"
+                />
+                <h3
+                  id="fraud-review-guidance-title"
+                  className="font-semibold text-brand-ink"
+                >
+                  Vérifications avant modération
+                </h3>
+              </div>
+              <ul className="space-y-2 text-sm leading-6 text-brand-ink-muted">
+                <li className="flex gap-2">
+                  <span className="font-semibold text-brand-ink">1.</span>
+                  <span>
+                    Vérifiez que le signalement décrit un fait concret et
+                    compréhensible, avec assez de contexte pour être examiné.
+                  </span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-semibold text-brand-ink">2.</span>
+                  <span>
+                    Comparez le problème signalé au contenu de l’étape et de sa
+                    démarche pour confirmer que le lien est pertinent.
+                  </span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-semibold text-brand-ink">3.</span>
+                  <span>
+                    Distinguez les éléments vérifiables des suppositions ou des
+                    désaccords qui ne démontrent pas une fraude.
+                  </span>
+                </li>
+              </ul>
+              <p className="flex gap-2 border-t border-brand-green/20 pt-3 text-sm leading-6 text-brand-ink-muted">
+                <ShieldAlert
+                  className="mt-0.5 size-4 shrink-0 text-brand-green"
+                  aria-hidden="true"
+                />
+                <span>
+                  Protégez les personnes concernées : évitez de reprendre ou de
+                  diffuser des noms, coordonnées, numéros d’identité ou autres
+                  données personnelles qui ne sont pas nécessaires à l’examen.
+                </span>
+              </p>
             </section>
 
             <Link
