@@ -4,6 +4,7 @@ import type { AdminUsersFilters } from "@/lib/schemas/admin-users.schema";
 import type { AdminUsersPageData } from "@/services/admin-users.service";
 import UserIdentifierReveal from "./UserIdentifierReveal";
 import UserDetailsDialog from "./UserDetailsDialog";
+import UserAccountStatusControl from "./UserAccountStatusControl";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(value));
@@ -115,6 +116,7 @@ export default function UsersDirectory({
                   <th scope="col" className="px-4 py-3">Achats</th>
                   <th scope="col" className="px-4 py-3">Dons</th>
                   <th scope="col" className="px-4 py-3">Profil</th>
+                  <th scope="col" className="px-4 py-3">État du compte</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -126,6 +128,7 @@ export default function UsersDirectory({
                       <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${user.emailVerified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
                         {user.emailVerified ? "E-mail vérifié" : "E-mail non vérifié"}
                       </span>
+                      {user.banned && <span className="ml-1 mt-1 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Suspendu</span>}
                     </td>
                     <td className="px-4 py-3"><UserIdentifierReveal userId={user.id} userName={user.name} /></td>
                     <td className="whitespace-nowrap px-4 py-3 text-brand-ink">{user.role}</td>
@@ -135,6 +138,13 @@ export default function UsersDirectory({
                     <td className="px-4 py-3 text-brand-ink">{user.successfulDonationCount}</td>
                     <td className="px-4 py-3">
                       <UserDetailsDialog userId={user.id} />
+                    </td>
+                    <td className="px-4 py-3">
+                      {user.role === "Administrateur" ? (
+                        <span className="text-xs text-brand-ink-muted">Gestion dans Administrateurs</span>
+                      ) : (
+                        <UserAccountStatusControl userId={user.id} userName={user.name} suspended={user.banned} />
+                      )}
                     </td>
                   </tr>
                 ))}

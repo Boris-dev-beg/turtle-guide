@@ -7,6 +7,7 @@ export type AdminUserRow = {
   name: string;
   email: string;
   emailVerified: boolean;
+  banned: boolean;
   createdAt: string;
   role: "Utilisateur" | "Administrateur";
   folderCount: number;
@@ -63,6 +64,7 @@ export async function getAdminUsersPageData(
       name: true,
       email: true,
       emailVerified: true,
+      banned: true,
       createdAt: true,
       administrator: { select: { accessLevel: true } },
       _count: { select: { folders: true } },
@@ -104,6 +106,7 @@ export async function getAdminUsersPageData(
       name: user.name,
       email: user.email,
       emailVerified: user.emailVerified,
+      banned: user.banned ?? false,
       createdAt: user.createdAt.toISOString(),
       role: user.administrator?.accessLevel === "ADMIN" ? "Administrateur" : "Utilisateur",
       folderCount: user._count.folders,
@@ -122,6 +125,8 @@ export type AdminUserDetailData = {
   name: string;
   email: string;
   emailVerified: boolean;
+  banned: boolean;
+  banReason: string | null;
   createdAt: string;
   role: "Utilisateur" | "Administrateur";
   folderCount: number;
@@ -150,6 +155,8 @@ export async function getAdminUserDetailData(userId: string): Promise<AdminUserD
       name: true,
       email: true,
       emailVerified: true,
+      banned: true,
+      banReason: true,
       createdAt: true,
       administrator: { select: { accessLevel: true } },
     },
@@ -193,6 +200,8 @@ export async function getAdminUserDetailData(userId: string): Promise<AdminUserD
     name: user.name,
     email: user.email,
     emailVerified: user.emailVerified,
+    banned: user.banned ?? false,
+    banReason: user.banReason,
     createdAt: user.createdAt.toISOString(),
     role: user.administrator?.accessLevel === "ADMIN" ? "Administrateur" : "Utilisateur",
     folderCount,
@@ -211,6 +220,51 @@ export async function getAdminUserDetailData(userId: string): Promise<AdminUserD
       purchaseDate: purchase.purchaseDate.toISOString(),
     })),
   };
+}
+
+/** Suspend ou réactive un compte et journalise l'action dans la même transaction. */
+export async function setAdminUserSuspendedState(input: {
+  targetUserId: string;
+  actor: { id: string; name: string };
+  suspended: boolean;
+  reason?: string;
+}) {
+  return prisma.$transaction(async (transaction) => {
+    const target = await transaction.user.findUnique({
+      where: { id: input.targetUserId },
+      select: { id: true, name: true, banned: true, administrator: { select: { id: true } } },
+    });
+    if (!target) return { ok: false as const, code: "NOT_FOUND" as const };
+    if (target.id === input.actor.id) return { ok: false as const, code: "SELF_ACTION" as const };
+    if (target.administrator) return { ok: false as const, code: "ADMIN_ACCOUNT" as const };
+    if ((target.banned ?? false) === input.suspended) {
+      return { ok: false as const, code: "ALREADY_SET" as const };
+    }
+
+    await transaction.user.update({
+      where: { id: target.id },
+      data: {
+        banned: input.suspended,
+        banReason: input.suspended ? input.reason ?? null : null,
+        banExpires: null,
+      },
+    });
+    if (input.suspended) {
+      await transaction.session.deleteMany({ where: { userId: target.id } });
+    }
+    await transaction.adminContentActivity.create({
+      data: {
+        action: "MODERATE",
+        entityType: "user_account",
+        entityId: target.id,
+        entityName: target.name,
+        summary: input.suspended ? "Compte suspendu" : "Compte réactivé",
+        actorId: input.actor.id,
+        actorName: input.actor.name,
+      },
+    });
+    return { ok: true as const };
+  });
 }
 
 /** Journalise l'identifiant consulté avant de permettre à l'action serveur de le retourner. */

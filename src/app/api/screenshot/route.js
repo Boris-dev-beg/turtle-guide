@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
 
-export async function GET(request) {
+export async function GET() {
   let browser = null;
 
   try {

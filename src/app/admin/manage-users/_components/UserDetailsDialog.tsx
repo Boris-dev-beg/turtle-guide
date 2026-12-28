@@ -93,7 +93,11 @@ export default function UserDetailsDialog({
                     <span className={`rounded-full px-2 py-1 font-medium ${data.emailVerified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
                       {data.emailVerified ? "E-mail vérifié" : "E-mail non vérifié"}
                     </span>
+                    <span className={`rounded-full px-2 py-1 font-medium ${data.banned ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`}>
+                      {data.banned ? "Compte suspendu" : "Compte actif"}
+                    </span>
                   </div>
+                  {data.banned && data.banReason && <p className="mt-2 text-sm text-brand-ink-muted">Motif : {data.banReason}</p>}
                   <p className="mt-2 text-xs text-brand-ink-muted">Inscrit le {formatDate(data.createdAt)}</p>
                 </div>
               </section>

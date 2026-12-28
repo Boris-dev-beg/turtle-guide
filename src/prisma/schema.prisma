@@ -47,6 +47,10 @@ model User {
   email         String
   emailVerified Boolean  @default(false)
   image         String?
+  role          String   @default("user")
+  banned        Boolean  @default(false)
+  banReason     String?
+  banExpires    DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -459,6 +463,7 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedBy String?
 
   @@unique([token])
   @@index([userId])

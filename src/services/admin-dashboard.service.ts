@@ -334,6 +334,7 @@ export async function getAdminActivityLog(): Promise<AdminActivityLogItem[]> {
     answerOption: "Option de réponse",
     document: "Document",
     fraud_alert: "Signalement",
+    user_account: "Compte utilisateur",
   };
 
   return [

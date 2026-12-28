@@ -14,7 +14,7 @@ export async function getcontentData(): Promise<ContentMetric> {
     prisma.process.count(),
     prisma.document.count(),
     prisma.adminContentActivity.findMany({
-      where: { entityType: { not: "user_identifier" } },
+      where: { entityType: { notIn: ["user_identifier", "user_account"] } },
       orderBy: { occurredAt: "desc" },
       take: 8,
       select: {

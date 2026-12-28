@@ -9,7 +9,20 @@ import {
   auditAndRevealAdminUserIdentifier,
   getAdminUserDetailData,
   getAdminUsersPageData,
+  setAdminUserSuspendedState,
 } from "@/services/admin-users.service";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+
+const changeUserStatusSchema = z.object({
+  userId: z.string().trim().min(1).max(191),
+  suspended: z.boolean(),
+  reason: z.string().trim().max(500).optional(),
+}).strict().superRefine((value, context) => {
+  if (value.suspended && !value.reason) {
+    context.addIssue({ code: "custom", path: ["reason"], message: "Indiquez le motif de suspension." });
+  }
+});
 
 /** Charge une page de comptes après validation des filtres et vérification de l'accès admin. */
 export async function getAdminUsersPage(input: unknown) {
@@ -83,6 +96,47 @@ export async function revealAdminUserIdentifier(input: unknown) {
         error instanceof AdminAuthorizationError
           ? error.message
           : "La consultation n'a pas pu être enregistrée. Réessayez.",
+    };
+  }
+}
+
+/** Suspend un compte ou le réactive après vérification du rôle administrateur. */
+export async function changeAdminUserStatus(input: unknown) {
+  const parsed = changeUserStatusSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false as const, message: parsed.error.issues[0]?.message ?? "Action invalide." };
+  }
+
+  try {
+    const { session } = await requireAdmin();
+    const result = await setAdminUserSuspendedState({
+      targetUserId: parsed.data.userId,
+      suspended: parsed.data.suspended,
+      reason: parsed.data.reason,
+      actor: { id: session.user.id, name: session.user.name },
+    });
+    if (!result.ok) {
+      const messages = {
+        NOT_FOUND: "Cet utilisateur n'existe plus.",
+        SELF_ACTION: "Vous ne pouvez pas suspendre votre propre compte.",
+        ADMIN_ACCOUNT: "Gérez les accès administrateur depuis la section dédiée.",
+        ALREADY_SET: "Le compte possède déjà cet état.",
+      } as const;
+      return { success: false as const, message: messages[result.code] };
+    }
+
+    revalidatePath("/admin/manage-users");
+    revalidatePath("/admin/stats");
+    return {
+      success: true as const,
+      message: parsed.data.suspended ? "Compte suspendu avec succès." : "Compte réactivé avec succès.",
+    };
+  } catch (error) {
+    return {
+      success: false as const,
+      message: error instanceof AdminAuthorizationError
+        ? error.message
+        : "Le statut du compte n'a pas pu être modifié. Réessayez.",
     };
   }
 }
