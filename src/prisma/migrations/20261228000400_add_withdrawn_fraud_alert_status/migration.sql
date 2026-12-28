@@ -1,0 +1,1 @@
+ALTER TYPE "FraudAlertStatus" ADD VALUE 'WITHDRAWN';

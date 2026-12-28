@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useModerateFraudAlert } from "@/hooks/useModerateFraudAlert";
+import { useReviewFraudAlert } from "@/hooks/useReviewFraudAlert";
 import { useState } from "react";
 
 type AlertForModeration = {
@@ -28,7 +29,7 @@ type AlertForModeration = {
   title: string;
   description: string;
   publicationDate: Date;
-  status: "PENDING" | "APPROVED" | "REJECTED";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "WITHDRAWN";
   step: {
     id: string;
     title: string;
@@ -56,26 +57,37 @@ export default function AlertFrauds({
   moderationHistory: ModerationHistoryEntry[];
 }) {
   const [statusFilter, setStatusFilter] = useState<
-    "all" | "pending" | "approved" | "rejected"
+    "all" | "pending" | "approved" | "rejected" | "withdrawn"
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAlert, setSelectedAlert] = useState<AlertForModeration | null>(
     null,
   );
   const [isRejectConfirmationOpen, setIsRejectConfirmationOpen] = useState(false);
+  const [isWithdrawalConfirmationOpen, setIsWithdrawalConfirmationOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const [pendingDecision, setPendingDecision] = useState<
     "APPROVED" | "REJECTED" | null
   >(null);
+  const [pendingReviewAction, setPendingReviewAction] = useState<
+    "UPDATE" | "WITHDRAW" | null
+  >(null);
   const { moderate, isModerating } = useModerateFraudAlert();
+  const { updatePublished, withdrawPublished, isReviewing } = useReviewFraudAlert();
+  const isBusy = isModerating || isReviewing;
   const pendingCount = alerts.filter((alert) => alert.status === "PENDING").length;
   const approvedCount = alerts.filter((alert) => alert.status === "APPROVED").length;
   const rejectedCount = alerts.filter((alert) => alert.status === "REJECTED").length;
+  const withdrawnCount = alerts.filter((alert) => alert.status === "WITHDRAWN").length;
   const filteredAlerts = alerts.filter((alert) => {
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "pending" && alert.status === "PENDING") ||
       (statusFilter === "approved" && alert.status === "APPROVED") ||
-      (statusFilter === "rejected" && alert.status === "REJECTED");
+      (statusFilter === "rejected" && alert.status === "REJECTED") ||
+      (statusFilter === "withdrawn" && alert.status === "WITHDRAWN");
     if (!matchesStatus) return false;
 
     const normalizedQuery = searchQuery
@@ -113,6 +125,8 @@ export default function AlertFrauds({
       toast.success(message, { id: toastId });
       setSelectedAlert(null);
       setIsRejectConfirmationOpen(false);
+      setIsWithdrawalConfirmationOpen(false);
+      setIsEditing(false);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -125,10 +139,55 @@ export default function AlertFrauds({
     }
   }
 
+  async function handleUpdatePublishedAlert() {
+    if (!selectedAlert) return;
+    const toastId = `fraud-review-${selectedAlert.id}`;
+    setPendingReviewAction("UPDATE");
+    toast.loading("Correction de l’alerte en attente…", { id: toastId });
+    try {
+      const message = await updatePublished({
+        alertId: selectedAlert.id,
+        title: editTitle,
+        description: editDescription,
+      });
+      toast.success(message, { id: toastId });
+      setSelectedAlert(null);
+      setIsEditing(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "La correction de l’alerte a échoué.",
+        { id: toastId },
+      );
+    } finally {
+      setPendingReviewAction(null);
+    }
+  }
+
+  async function handleWithdrawPublishedAlert() {
+    if (!selectedAlert) return;
+    const toastId = `fraud-review-${selectedAlert.id}`;
+    setPendingReviewAction("WITHDRAW");
+    toast.loading("Retrait de la publication en attente…", { id: toastId });
+    try {
+      const message = await withdrawPublished(selectedAlert.id);
+      toast.success(message, { id: toastId });
+      setSelectedAlert(null);
+      setIsWithdrawalConfirmationOpen(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Le retrait de la publication a échoué.",
+        { id: toastId },
+      );
+    } finally {
+      setPendingReviewAction(null);
+    }
+  }
+
   const statusLabels = {
     PENDING: { label: "En attente", className: "bg-amber-100 text-amber-900" },
     APPROVED: { label: "Approuvée", className: "bg-emerald-100 text-emerald-900" },
     REJECTED: { label: "Rejetée", className: "bg-rose-100 text-rose-900" },
+    WITHDRAWN: { label: "Publication retirée", className: "bg-slate-100 text-slate-800" },
   } as const;
   return (
     <>
@@ -142,7 +201,7 @@ export default function AlertFrauds({
             <TabsList className="h-15! gap-3 rounded-sm border border-border bg-card p-3">
               <TabsTrigger
                 value="all"
-                disabled={isModerating}
+                disabled={isBusy}
                 className={`p-2 text-base ${statusFilter == "all" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
                 Tous ({alerts.length})
@@ -150,7 +209,7 @@ export default function AlertFrauds({
 
               <TabsTrigger
                 value="pending"
-                disabled={isModerating}
+                disabled={isBusy}
                 className={`p-2 text-base ${statusFilter === "pending" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
                 En attente ({pendingCount})
@@ -158,17 +217,24 @@ export default function AlertFrauds({
 
               <TabsTrigger
                 value="approved"
-                disabled={isModerating}
+                disabled={isBusy}
                 className={`p-2 text-base ${statusFilter === "approved" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
                 Approuvées ({approvedCount})
               </TabsTrigger>
               <TabsTrigger
                 value="rejected"
-                disabled={isModerating}
+                disabled={isBusy}
                 className={`p-2 text-base ${statusFilter === "rejected" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
               >
                 Rejetées ({rejectedCount})
+              </TabsTrigger>
+              <TabsTrigger
+                value="withdrawn"
+                disabled={isBusy}
+                className={`p-2 text-base ${statusFilter === "withdrawn" ? "turtle-radio-active font-semibold " : "turtle-radio"}`}
+              >
+                Retirées ({withdrawnCount})
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -182,7 +248,7 @@ export default function AlertFrauds({
           <input
             type="search"
             value={searchQuery}
-            disabled={isModerating}
+            disabled={isBusy}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Rechercher un signalement…"
             className="h-11 w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-sm text-brand-ink outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
@@ -210,7 +276,7 @@ export default function AlertFrauds({
                   ? "Aucun signalement pour le moment."
                   : searchQuery.trim()
                     ? "Aucun signalement ne correspond à votre recherche."
-                    : `Aucun signalement ${statusFilter === "pending" ? "en attente" : statusFilter === "approved" ? "approuvé" : "rejeté"}.`}
+                    : `Aucun signalement ${statusFilter === "pending" ? "en attente" : statusFilter === "approved" ? "approuvé" : statusFilter === "withdrawn" ? "retiré" : "rejeté"}.`}
               </td>
             </tr>
           ) : (
@@ -247,7 +313,7 @@ export default function AlertFrauds({
                     <button
                       type="button"
                       onClick={() => setSelectedAlert(alert)}
-                      disabled={isModerating}
+                      disabled={isBusy}
                       className="btn btn-outline min-h-10 gap-2 text-sm"
                     >
                       <Search className="size-4" aria-hidden="true" />
@@ -264,16 +330,50 @@ export default function AlertFrauds({
       <Dialog
         open={selectedAlert !== null}
         onOpenChange={(open) => {
-          if (isModerating) return;
+          if (isBusy) return;
           if (!open) {
             setSelectedAlert(null);
             setIsRejectConfirmationOpen(false);
+            setIsWithdrawalConfirmationOpen(false);
+            setIsEditing(false);
           }
         }}
       >
         {selectedAlert && (
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-            {isRejectConfirmationOpen ? (
+            {isWithdrawalConfirmationOpen ? (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="font-display text-2xl text-brand-ink">
+                    Retirer cette publication ?
+                  </DialogTitle>
+                  <DialogDescription>
+                    « {selectedAlert.title} » ne sera plus visible par les citoyens. Le signalement et son historique resteront accessibles à l’administration.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setIsWithdrawalConfirmationOpen(false)}
+                    disabled={isBusy}
+                    className="btn btn-outline min-h-11 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleWithdrawPublishedAlert()}
+                    disabled={isBusy}
+                    className="btn btn-outline min-h-11 gap-2 border-rose-300 text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                    {pendingReviewAction === "WITHDRAW"
+                      ? "Retrait en attente…"
+                      : "Confirmer le retrait"}
+                  </button>
+                </div>
+              </>
+            ) : isRejectConfirmationOpen ? (
               <>
                 <DialogHeader>
                   <DialogTitle className="font-display text-2xl text-brand-ink">
@@ -288,7 +388,7 @@ export default function AlertFrauds({
                   <button
                     type="button"
                     onClick={() => setIsRejectConfirmationOpen(false)}
-                    disabled={isModerating}
+                    disabled={isBusy}
                     className="btn btn-outline min-h-11 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Annuler
@@ -296,7 +396,7 @@ export default function AlertFrauds({
                   <button
                     type="button"
                     onClick={() => void handleModeration("REJECTED")}
-                    disabled={isModerating}
+                    disabled={isBusy}
                     className="btn btn-outline min-h-11 gap-2 border-rose-300 text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <X className="size-4" aria-hidden="true" />
@@ -478,9 +578,9 @@ export default function AlertFrauds({
             <Link
               href={`/admin/manage-content/processes&step?processId=${encodeURIComponent(selectedAlert.step.process.id)}#process-${encodeURIComponent(selectedAlert.step.process.id)}`}
               className="btn btn-outline min-h-11 w-fit gap-2"
-              aria-disabled={isModerating}
+              aria-disabled={isBusy}
               onClick={(event) => {
-                if (isModerating) {
+                if (isBusy) {
                   event.preventDefault();
                   return;
                 }
@@ -496,7 +596,7 @@ export default function AlertFrauds({
                 <button
                   type="button"
                   onClick={() => void handleModeration("APPROVED")}
-                  disabled={isModerating}
+                  disabled={isBusy}
                   className="btn btn-primary min-h-11 gap-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Check className="size-4" aria-hidden="true" />
@@ -507,7 +607,7 @@ export default function AlertFrauds({
                 <button
                   type="button"
                   onClick={() => setIsRejectConfirmationOpen(true)}
-                  disabled={isModerating}
+                  disabled={isBusy}
                   className="btn btn-outline min-h-11 gap-2 border-rose-300 text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -516,6 +616,87 @@ export default function AlertFrauds({
                     : "Rejeter le signalement"}
                 </button>
               </div>
+            )}
+
+            {selectedAlert.status === "APPROVED" && (
+              <section className="space-y-3 border-t border-border pt-4">
+                <h3 className="font-semibold text-brand-ink">Réexamen de l’alerte publiée</h3>
+                {isEditing ? (
+                  <form
+                    className="space-y-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void handleUpdatePublishedAlert();
+                    }}
+                  >
+                    <label className="block space-y-1.5 text-sm font-medium text-brand-ink">
+                      Titre
+                      <input
+                        required
+                        minLength={5}
+                        maxLength={160}
+                        value={editTitle}
+                        onChange={(event) => setEditTitle(event.target.value)}
+                        disabled={isBusy}
+                        className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 disabled:opacity-60"
+                      />
+                    </label>
+                    <label className="block space-y-1.5 text-sm font-medium text-brand-ink">
+                      Description
+                      <textarea
+                        required
+                        minLength={10}
+                        maxLength={2000}
+                        rows={4}
+                        value={editDescription}
+                        onChange={(event) => setEditDescription(event.target.value)}
+                        disabled={isBusy}
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 disabled:opacity-60"
+                      />
+                    </label>
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="submit"
+                        disabled={isBusy}
+                        className="btn btn-primary min-h-10 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {pendingReviewAction === "UPDATE" ? "Correction en attente…" : "Enregistrer la correction"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(false)}
+                        disabled={isBusy}
+                        className="btn btn-outline min-h-10 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        Annuler
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditTitle(selectedAlert.title);
+                        setEditDescription(selectedAlert.description);
+                        setIsEditing(true);
+                      }}
+                      disabled={isBusy}
+                      className="btn btn-outline min-h-10 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Corriger l’alerte
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsWithdrawalConfirmationOpen(true)}
+                      disabled={isBusy}
+                      className="btn btn-outline min-h-10 border-rose-300 text-rose-800 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Retirer la publication
+                    </button>
+                  </div>
+                )}
+              </section>
             )}
               </>
             )}

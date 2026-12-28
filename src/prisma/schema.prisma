@@ -38,6 +38,7 @@ enum FraudAlertStatus {
   PENDING
   APPROVED
   REJECTED
+  WITHDRAWN
 }
 
 model User {
