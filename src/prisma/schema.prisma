@@ -33,6 +33,11 @@ enum InvitationStatus {
   REVOKED
 }
 
+enum FraudAlertStatus {
+  PENDING
+  APPROVED
+}
+
 model User {
   id            String   @id
   name          String
@@ -411,6 +416,7 @@ model FraudAlert {
   id              String   @id @default(cuid())
   title           String
   description     String
+  status          FraudAlertStatus @default(PENDING)
   publicationDate DateTime @default(now())
   createdAt       DateTime @default(now())
   updatedAt       DateTime @default(now()) @updatedAt

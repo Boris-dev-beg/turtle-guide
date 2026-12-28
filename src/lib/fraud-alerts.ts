@@ -2,6 +2,7 @@
 
 import { fraudAlertSchema } from "@/app/(client)/fraud-report/_schema/fraudReport.schema";
 import { prisma } from "@/lib/prisma";
+import { FraudAlertStatus } from "@/generated/prisma/enums";
 
 export async function submitFraudAlert(input: unknown) {
   const values = fraudAlertSchema.parse(input);
@@ -16,6 +17,7 @@ export async function submitFraudAlert(input: unknown) {
       stepId: values.stepId,
       title: values.title,
       description: values.description,
+      status: FraudAlertStatus.PENDING,
     },
     select: { id: true },
   });

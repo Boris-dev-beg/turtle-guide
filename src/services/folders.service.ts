@@ -25,7 +25,7 @@ const diagnosticFolderInclude = {
         include: {
           administrativeBody: true,
           documents: true,
-          fraudAlerts: true,
+          fraudAlerts: { where: { status: "APPROVED" } },
         },
       },
     },
@@ -186,7 +186,7 @@ export const FolderServices = {
 
                 documents: true,
 
-                fraudAlerts: true,
+                fraudAlerts: { where: { status: "APPROVED" } },
               },
             },
           },
