@@ -1,5 +1,5 @@
 import { Document } from "@/generated/prisma/client";
-import { formtaPrice, STATUT_LABEL } from "../Constantes/Globalconsts";
+import { formatPrice, STATUT_LABEL } from "../Constantes/Globalconsts";
 import { DocumentCTAs } from "../DocumentCTAs";
 
 type SessionType = {
@@ -27,6 +27,7 @@ type SessionType = {
 export default function DocumentHeader({
   content,
   doc,
+  folderId = null,
   alreadyPurchased,
   session,
 }: {
@@ -35,6 +36,7 @@ export default function DocumentHeader({
     markdown: string;
   } | null;
   doc: Document;
+  folderId?: string | null;
   alreadyPurchased: boolean;
   session: SessionType | null;
 }) {
@@ -48,11 +50,12 @@ export default function DocumentHeader({
           </p>
         )}
         <p className="mt-3 text-2xl font-semibold text-brand-ink">
-          {formtaPrice(Number(doc.price))}
+          {formatPrice(Number(doc.price))}
         </p>
 
         <DocumentCTAs
-          document={{ id: doc.id, name: doc.name, price: Number(doc.price) }}
+          document={{ id: doc.id, name: doc.name, price: Number(doc.price), customizable: doc.customizable }}
+          folderId={folderId}
           isAuthenticated={!!session}
           alreadyPurchased={alreadyPurchased}
         />

@@ -1,7 +1,4 @@
 import { CreditCard, Smartphone } from "lucide-react";
-import path from "node:path";
-
-export const DOCS_DIR = path.join(process.cwd(), "public", "documents");
 
 export const STATUT_LABEL: Record<string, string> = {
   OFFICIEL: "Formulaire officiel",

@@ -5,7 +5,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { ArrowRight } from "lucide-react";
@@ -25,11 +24,13 @@ export default function PersonalizationForm({
   docId,
   folderId,
   requiresFiliation,
+  onComplete,
 }: {
   docId: string;
   folderId: string;
   requiresFiliation: boolean;
   setCustomizationOpen: (val: boolean) => void;
+  onComplete: (personalizedDocumentId: string) => void;
   customizationOpen: boolean;
 }) {
   // ! State pour suivre l'étape actuelle du formulaire de personnalisation.
@@ -79,15 +80,12 @@ export default function PersonalizationForm({
         throw new Error(result?.error ?? "La génération du PDF a échoué.");
       }
 
-      // ! La réponse est le fichier PDF binaire généré par l'API, téléchargé sans navigation.
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `lettre-administrative-${docId}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("Votre lettre personnalisée a été téléchargée.");
+      const result = await res.json();
+
+      onComplete(result.personalizedDocumentId);
+      toast.success(
+        "Votre lettre est prête. Finalisez l'achat pour y accéder.",
+      );
     } catch (error) {
       const message =
         error instanceof Error
@@ -219,7 +217,7 @@ export default function PersonalizationForm({
           )}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
+            <button
               type="button"
               onClick={() => {
                 if (stepIndex === 0) {
@@ -231,27 +229,27 @@ export default function PersonalizationForm({
               className="btn btn-outline min-h-12 text-lg"
             >
               {stepIndex === 0 ? "Fermer" : "Retour"}
-            </Button>
+            </button>
 
             {requiresFiliation && stepIndex < totalSteps - 1 ? (
-              <Button
+              <button
                 type="button"
                 onClick={nextStep}
                 className="btn btn-primary min-h-12 text-lg"
               >
                 Suivant
                 <ArrowRight className="size-4" />
-              </Button>
+              </button>
             ) : (
-              <Button
+              <button
                 type="submit"
                 disabled={formState.isSubmitting}
                 className="btn btn-primary min-h-12 text-lg"
               >
                 {formState.isSubmitting
-                  ? "Préparation de la personalisation…"
+                  ? "Personalisation…"
                   : "Personnaliser le document"}
-              </Button>
+              </button>
             )}
           </div>
         </form>

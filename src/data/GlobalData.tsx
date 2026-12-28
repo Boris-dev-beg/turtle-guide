@@ -3,6 +3,8 @@ import {
   Baby,
   BriefcaseBusiness,
   CarFront,
+  ChartNoAxesColumn,
+  ChevronRight,
   FileText,
   Flower2,
   Folders,
@@ -13,11 +15,15 @@ import {
   Home,
   HomeIcon,
   IdCard,
+  LayoutDashboard,
   LockKeyhole,
   Scale,
+  Settings2,
   Shield,
+  ShieldAlert,
   Timer,
   UserCircle,
+  Users2,
 } from "lucide-react";
 
 // ! Hero
@@ -35,7 +41,8 @@ export const Hero_infos = {
 // ! How it work
 export const HowDoesItWork_infos = {
   title: "Comment ça fonctionne ?",
-  subtitle: "En quelques étapes, accédez à la démarche qui vous concerne et suivez son avancement.",
+  subtitle:
+    "En quelques étapes, accédez à la démarche qui vous concerne et suivez son avancement.",
   element: [
     {
       id: 1,
@@ -149,4 +156,58 @@ export const links = [
     href: "/about",
     label: "À propos",
   },
+];
+
+// ! DASHBOARD
+export const LinksDashboard = [
+  { icon: LayoutDashboard, label: "Tableau de bord", href: "/admin" },
+  {
+    icon: ShieldAlert,
+    label: "Alertes de fraude",
+    href: "/admin/fraud-alerts",
+  },
+  {
+    icon: FileText,
+    label: "Gestion du contenu",
+    href: "/admin/manage-content",
+    icon2: ChevronRight,
+    children: [
+      { label: "Catégories", href: "/admin/manage-content/categories" },
+      { label: "Procédures", href: "/admin/manage-content/procedures" },
+      {
+        label: "Démarches et étapes",
+        href: "/admin/manage-content/processes&step",
+      },
+      { label: "Documents", href: "/admin/manage-content/documents" },
+      {
+        label: "Contrôle du contenu",
+        href: "/admin/manage-content/quality",
+      },
+    ],
+  },
+  {
+    icon: Users2,
+    label: "Utilisateurs",
+    href: "/admin/manage-users",
+    icon2: ChevronRight,
+    children: [
+      { label: "Tous les utilisateurs", href: "/admin/manage-users?tab=users" },
+      {
+        label: "Administrateurs",
+        href: "/admin/manage-users/administrators",
+      },
+    ],
+  },
+  {
+    icon: ChartNoAxesColumn,
+    label: "Statistiques",
+    href: "/admin/stats",
+    icon2: ChevronRight,
+    children: [
+      { label: "Vue d'ensemble", href: "/admin/stats?tab=overview" },
+      { label: "Activité", href: "/admin/stats?tab=activity" },
+      { label: "Transactions", href: "/admin/stats?tab=transactions" },
+    ],
+  },
+  { icon: Settings2, label: "Paramètres", href: "/admin/settings" },
 ];

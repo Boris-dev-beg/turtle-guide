@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../prisma";
-import { emailOTP } from "better-auth/plugins";
+import { admin, emailOTP } from "better-auth/plugins";
 import { sendPasswordResetOTP, sendSignupVerificationLink } from "./email";
 
 export const auth = betterAuth({
@@ -48,5 +48,8 @@ export const auth = betterAuth({
         }
       },
     }),
+    // Keep Better Auth's admin endpoints unavailable to application users;
+    // account suspension is performed by the separately authorized admin UI.
+    admin({ adminUserIds: [] }),
   ],
 });

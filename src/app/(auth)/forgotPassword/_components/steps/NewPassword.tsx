@@ -12,11 +12,18 @@ import { useAuth } from "@/hooks/useAuth";
 import { useForgotPasswordStore } from "../../_store/forgotPassword.store";
 import { useState } from "react";
 import { toast } from "sonner";
+import AuthNotice from "@/components/auth/AuthNotice";
+import type { AuthNoticeVariant } from "@/lib/auth/auth-notice";
 
 export default function NewPassword({ OnClick }: { OnClick: () => void }) {
   // ! States
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [notice, setNotice] = useState<{
+    variant: AuthNoticeVariant;
+    title: string;
+    description: string;
+  } | null>(null);
   const email = useForgotPasswordStore((state) => state.email);
   const otp = useForgotPasswordStore((state) => state.otp);
   const setPassword = useForgotPasswordStore((state) => state.setPassword);
@@ -34,6 +41,7 @@ export default function NewPassword({ OnClick }: { OnClick: () => void }) {
   const { resetPassword } = useAuth();
 
   const handleReset = async (data: ResetPasswordSchemaType) => {
+    setNotice(null);
     const password = data.password;
     toast.loading("Mise à jour du mot de passe...", { id: "password-reset" });
     try {
@@ -44,11 +52,22 @@ export default function NewPassword({ OnClick }: { OnClick: () => void }) {
       });
 
       setPassword(data.password);
+      setNotice({
+        variant: "success",
+        title: "Mot de passe changé",
+        description: "Votre mot de passe a été changé avec succès.",
+      });
       toast.success("Votre mot de passe a été changé avec succès.", {
         id: "password-reset",
       });
       OnClick();
     } catch (error) {
+      setNotice({
+        variant: "error",
+        title: "Échec de réinitialisation",
+        description:
+          "Le mot de passe n'a pas pu être changé. Le code est peut-être expiré.",
+      });
       toast.error(
         "Le mot de passe n'a pas pu être changé. Le code est peut-être expiré.",
         {
@@ -62,6 +81,7 @@ export default function NewPassword({ OnClick }: { OnClick: () => void }) {
   // ! Render
   return (
     <Form_layout title="Nouveau mot de passe" icon={LockKeyhole}>
+      {notice && <AuthNotice {...notice} onDismiss={() => setNotice(null)} />}
       <form onSubmit={form.handleSubmit(handleReset)} className="space-y-5">
         <Controller
           name="password"

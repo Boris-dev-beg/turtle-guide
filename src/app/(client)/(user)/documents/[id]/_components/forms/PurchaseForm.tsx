@@ -14,20 +14,42 @@ import {
   checkoutRequestSchema,
 } from "@/lib/payment/checkout-schema";
 import { startDocumentPurchase } from "@/lib/documents";
+import { useEffect } from "react";
 
 export default function PurchaseForm({
   open,
   setOpen,
   document,
+  personalizedDocumentId,
+  purchaseKind,
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
   document: { id: string; name: string; price: number };
+  personalizedDocumentId?: string;
+  purchaseKind: "blank" | "personalized" | "original";
 }) {
   const form = useForm<CheckoutRequest>({
     resolver: zodResolver(checkoutRequestSchema),
-    defaultValues: { documentId: document.id, method: "card" },
+    defaultValues: {
+      documentId: document.id,
+      method: "card",
+      personalizedDocumentId,
+      personalizedDocumentKind:
+        purchaseKind === "original" ? undefined : purchaseKind,
+    },
   });
+
+  // Le formulaire reste monté pendant la personnalisation : synchronise l'ID
+  // fraîchement généré avant l'envoi du paiement.
+  useEffect(() => {
+    form.setValue("documentId", document.id);
+    form.setValue("personalizedDocumentId", personalizedDocumentId);
+    form.setValue(
+      "personalizedDocumentKind",
+      purchaseKind === "original" ? undefined : purchaseKind,
+    );
+  }, [document.id, form, personalizedDocumentId, purchaseKind]);
 
   const pending = form.formState.isSubmitting;
   const method = useWatch({ control: form.control, name: "method" });
@@ -53,10 +75,18 @@ export default function PurchaseForm({
       <DialogContent className="min-h-[90vh] overflow-y-auto sm:max-w-lg w-[99vw] py-6 scrollbar-thin">
         <DialogHeader>
           <DialogTitle className="text-2xl text-brand-ink">
-            Acheter ce document
+            {purchaseKind === "blank"
+              ? "Acheter le document vierge"
+              : purchaseKind === "personalized"
+                ? "Acheter mon document personnalisé"
+                : "Acheter ce document"}
           </DialogTitle>
           <DialogDescription className="text-base text-brand-ink-muted">
-            Choisissez un mode de paiement pour continuer.
+            {purchaseKind === "blank"
+              ? "Vous achetez le modèle vierge affiché dans l'aperçu."
+              : purchaseKind === "personalized"
+                ? "Vous achetez la version personnalisée affichée dans l'aperçu."
+                : "Choisissez un mode de paiement pour continuer."}
           </DialogDescription>
         </DialogHeader>
 
@@ -132,9 +162,7 @@ export default function PurchaseForm({
               disabled={pending}
               className="btn btn-primary min-h-12 text-lg"
             >
-              {pending
-                ? "Préparation du paiement…"
-                : `Payer (${price})`}
+              {pending ? "Préparation du paiement…" : `Payer (${price})`}
             </button>
           </div>
         </form>

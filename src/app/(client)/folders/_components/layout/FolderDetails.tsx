@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFolder } from "@/hooks/useFolder";
 import { FolderDetailsLoading } from "../cards/FoldersLoading";
@@ -44,7 +43,7 @@ export default function FolderDetailsPage({
   // ? RESTART
   const [wantToRestart, setWantToRestart] = useState(false);
   const [isRestarting, setIsRestarting] = useState(false);
-  
+
   const [wantToSeeDetails, setWantToSeeDetails] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
 
@@ -81,6 +80,16 @@ export default function FolderDetailsPage({
     setCategory(folder.procedure.category.name);
     setProcedure(folder.procedure.title);
     router.push("/diagnostic");
+  };
+
+  const seeDetails = () => {
+    if (folder.process?.steps) {
+      setWantToSeeDetails.bind(null, true);
+    } else {
+      toast.info("Impossible de voir les details", {
+        description: "Terminez votre dossier pour voir les détails",
+      });
+    }
   };
 
   // ? Restart Folder
@@ -242,7 +251,7 @@ export default function FolderDetailsPage({
         <div className="min-w-0 space-y-5">
           {/*  Steps */}
           <ProcesSteps
-          folderId={folder.id}
+            folderId={folder.id}
             process={folder.process}
             status={folder.status}
             folderLocationId={folder.locationId}
@@ -261,18 +270,18 @@ export default function FolderDetailsPage({
 
           {showAnswers && <DiagnosticAnswers answers={folder.answers} />}
           {/* Infos */}
-          <div className="flex items-center justify-between rounded-sm border border-border bg-card p-5">
+          <div className="flex items-center justify-between rounded-xs border border-border bg-card p-5">
             <h2 className="text-lg font-semibold text-brand-ink">
               Informations sur la démarche
             </h2>
 
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={setWantToSeeDetails.bind(null, true)}
+            <button
+              className="btn btn-outline"
+              type="button"
+              onClick={seeDetails}
             >
               Voir les détails
-            </Button>
+            </button>
           </div>
 
           {folder.process?.steps && wantToSeeDetails && (
@@ -307,13 +316,13 @@ export default function FolderDetailsPage({
                     "Répondez à cette question pour continuer votre démarche."}
                 </p>
 
-                <Button
+                <button
                   onClick={openDiagnostic}
                   className="btn btn-primary mt-4 w-full justify-between text-base rounded-sm p-5"
                 >
                   Continuer le diagnostic
                   <ArrowRight className="size-5" />
-                </Button>
+                </button>
               </CardContent>
             </Card>
           )}

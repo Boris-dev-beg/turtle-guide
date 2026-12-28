@@ -10,24 +10,68 @@ export const documentServices = {
     documentId: string,
     userId: string,
     paymentMethod: "stripe" | "kpay",
+    personalizedDocumentId?: string,
+    personalizedDocumentKind?: "blank" | "personalized",
   ) {
     // ? Finding document to buy
     const document = await prisma.document.findUnique({
       where: { id: documentId },
-      select: { id: true, name: true, price: true },
+      select: { id: true, name: true, price: true, customizable: true },
     });
 
     if (!document) {
       throw new Error("Document introuvable");
     }
 
+    if (document.customizable && !personalizedDocumentId) {
+      throw new Error(
+        "Une version vierge ou personnalisée doit être préparée avant le paiement.",
+      );
+    }
+    if (!document.customizable && personalizedDocumentId) {
+      throw new Error("Ce document ne possède pas de version personnalisée.");
+    }
+    if (document.customizable && !personalizedDocumentKind) {
+      throw new Error("Précisez si vous achetez la version vierge ou personnalisée.");
+    }
+    if (!document.customizable && personalizedDocumentKind) {
+      throw new Error("Ce document ne possède pas de version personnalisée.");
+    }
+
     return prisma.$transaction(async (transaction) => {
+      let personalizedDocumentIdForPurchase: string | undefined;
+
+      if (personalizedDocumentId) {
+        const personalizedDocument =
+          await transaction.personalizedDocument.findFirst({
+            where: {
+              id: personalizedDocumentId,
+              userId,
+              documentId,
+              purchase: null,
+            },
+            select: { id: true, isBlank: true },
+          });
+
+        if (!personalizedDocument) {
+          throw new Error("Document personnalisé introuvable ou déjà utilisé.");
+        }
+        if (
+          (personalizedDocumentKind === "blank") !==
+          personalizedDocument.isBlank
+        ) {
+          throw new Error("La version du document ne correspond pas à l'achat demandé.");
+        }
+        personalizedDocumentIdForPurchase = personalizedDocument.id;
+      }
+
       // ? Create document purchase
       const purchase = await transaction.documentPurchase.create({
         data: {
           userId,
           documentId: document.id,
           amount: document.price,
+          personalizedDocumentId: personalizedDocumentIdForPurchase,
         },
       });
 
@@ -201,6 +245,91 @@ export const documentServices = {
     return purchase?.document.contentUrl ?? null;
   },
 
+  /** Liste les commandes confirmées de l'utilisateur avec leur fichier personnalisé éventuel. */
+  async getPurchasedDocuments(userId: string) {
+    const purchases = await prisma.documentPurchase.findMany({
+      where: {
+        userId,
+        transactions: {
+          some: {
+            status: { in: ["SUCCESS", "PENDING", "INITIATED", "FAILED"] },
+          },
+        },
+      },
+      select: {
+        id: true,
+        purchaseDate: true,
+        amount: true,
+        document: { select: { id: true, name: true } },
+        personalizedDocument: { select: { id: true } },
+        transactions: {
+          select: { status: true },
+          orderBy: { date: "desc" },
+          take: 1,
+        },
+      },
+      orderBy: { purchaseDate: "desc" },
+    });
+
+    return purchases.map(({ transactions, ...purchase }) => ({
+      ...purchase,
+      amount: Number(purchase.amount),
+      paymentStatus: transactions[0]?.status ?? "INITIATED",
+    }));
+  },
+
+  /** Retourne le fichier d'une commande exacte uniquement si elle appartient à l'utilisateur et est payée. */
+  async getPurchasedDocumentByPurchaseId(purchaseId: string, userId: string) {
+    return prisma.documentPurchase.findFirst({
+      where: {
+        id: purchaseId,
+        userId,
+        transactions: { some: { status: "SUCCESS" } },
+      },
+      select: {
+        document: { select: { name: true, contentUrl: true } },
+        personalizedDocument: { select: { imageKitUrl: true } },
+      },
+    });
+  },
+
+  /** Retourne le dernier PDF personnalisé appartenant au compte pour l'aperçu. */
+  async getLatestPersonalizedDocument(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId },
+      select: { id: true, isBlank: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  async getLatestBlankDocument(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId, isBlank: true },
+      select: { id: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  /** Retourne la dernière version remplie à proposer à l'achat personnalisé. */
+  async getLatestUserCustomization(userId: string, documentId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { userId, documentId, isBlank: false },
+      select: { id: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  /** Lit un PDF prévisualisable uniquement par son propriétaire, avant achat. */
+  async getPersonalizedDocumentForPreview(id: string, userId: string) {
+    return prisma.personalizedDocument.findFirst({
+      where: { id, userId },
+      select: {
+        imageKitUrl: true,
+        document: { select: { name: true } },
+      },
+    });
+  },
+
   /**
    * Lit un statut d'achat pour afficher un retour de checkout exact; cette
    * lecture n'accorde jamais l'accès, qui dépend de findFirstPurchase.
@@ -231,6 +360,7 @@ export const documentServices = {
         documentId: docId,
         transactions: { some: { status: "SUCCESS" } },
       },
+      orderBy: { purchaseDate: "desc" },
       select: { id: true },
     });
   },

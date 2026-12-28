@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { FolderStatus } from "@/generated/prisma/enums";
 
 export default function ProgressSummary({
@@ -35,7 +34,7 @@ export default function ProgressSummary({
       </div>
 
       {currentQuestion && !isFinished && !diagnosticComplete ? (
-        <div className="mt-4 rounded-sm border border-brand-green/20 bg-brand-green-soft/30 p-4">
+        <div className="mt-4 rounded-xs border border-brand-green/20 bg-brand-green-soft/30 p-4">
           <p className="text-sm font-semibold text-brand-green-dark">
             Question en cours
           </p>
@@ -58,12 +57,12 @@ export default function ProgressSummary({
                 : "Votre prochaine question apparaîtra ici lorsque le diagnostic sera commencé."}
           </p>
           {!isFinished && !diagnosticComplete && (
-            <Button
+            <button
               onClick={setShowAnswers.bind(null, !showAnswers)}
-              className="mt-4 btn-primary btn w-full justify-between text-base rounded-sm p-5 sm:w-auto"
+              className="mt-4 btn-primary btn w-full justify-between text-base rounded-xs p-5 sm:w-auto"
             >
               {showAnswers ? "Masquer les réponses" : "Voir les réponses"}
-            </Button>
+            </button>
           )}
         </>
       )}

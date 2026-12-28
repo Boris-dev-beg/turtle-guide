@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import QueryProvider from "@/components/providers/queryProvider";
+import ThemeProvider from "@/components/providers/themeProvider";
 export const metadata: Metadata = {
   title: "TurtleGuide — Vos démarches, pas à pas",
   description:
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className="h-full antialiased">
-      <body
-        className="min-h-full w-full"
-      >
-        <QueryProvider>{children}</QueryProvider>
+    <html lang="fr" className="h-full antialiased" suppressHydrationWarning>
+      <body className="min-h-full w-full bg-background text-foreground">
+        <ThemeProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

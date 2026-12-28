@@ -19,8 +19,8 @@ export default function ConfirmOperation({
         className="absolute inset-0 -z-10 bg-black/30 backdrop-blur-sm"
         onClick={() => setWantToContinue(false)}
       />
-      <div className="flex flex-col items-center justify-center gap-4 rounded-md border border-border bg-card p-5 shadow-[0_8px_22px_rgba(34,32,27,0.04)] sm:p-8 lg:p-10">
-        <div className="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-md">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-xs border border-border bg-card p-5 shadow-[0_8px_22px_rgba(34,32,27,0.04)] sm:p-8 lg:p-10">
+        <div className="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-xs">
           <p>Êtes-vous sûr de vouloir {label.toLowerCase()} ce dossier ?</p>
         </div>
 
@@ -36,7 +36,7 @@ export default function ConfirmOperation({
           </button>
 
           <button
-            className={`btn ${label.toLowerCase().includes("supprimer") ? "btn-destructive" : "btn-primary"} min-h-12 text-sm`}
+            className={`btn ${label.toLowerCase().includes("supprimer") ? "btn-destructive" : "btn-primary"} min-h-12`}
             onClick={handleOperation}
             disabled={isPending}
           >
