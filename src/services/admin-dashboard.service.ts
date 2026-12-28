@@ -340,7 +340,10 @@ export async function getAdminActivityLog(): Promise<AdminActivityLogItem[]> {
     ...audit.map((entry) => ({
       id: `admin-${entry.id}`,
       kind: "admin" as const,
-      title: `${actionLabels[entry.action]} · ${contentTypeLabels[entry.entityType] ?? entry.entityType}`,
+      title:
+        entry.entityType === "user_identifier"
+          ? "Consultation · Identifiant utilisateur"
+          : `${actionLabels[entry.action]} · ${contentTypeLabels[entry.entityType] ?? entry.entityType}`,
       detail: `${entry.entityName}${entry.summary ? ` · ${entry.summary}` : ""}`,
       actor: entry.actorName,
       occurredAt: entry.occurredAt.toISOString(),
