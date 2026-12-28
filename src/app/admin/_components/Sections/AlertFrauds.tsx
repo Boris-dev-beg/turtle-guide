@@ -40,15 +40,38 @@ export default function AlertFrauds({
   alerts: AlertForModeration[];
 }) {
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedAlert, setSelectedAlert] = useState<AlertForModeration | null>(
     null,
   );
   const pendingCount = alerts.filter((alert) => alert.status === "PENDING").length;
   const approvedCount = alerts.filter((alert) => alert.status === "APPROVED").length;
   const filteredAlerts = alerts.filter((alert) => {
-    if (statusFilter === "pending") return alert.status === "PENDING";
-    if (statusFilter === "approved") return alert.status === "APPROVED";
-    return true;
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "pending" && alert.status === "PENDING") ||
+      (statusFilter === "approved" && alert.status === "APPROVED");
+    if (!matchesStatus) return false;
+
+    const normalizedQuery = searchQuery
+      .trim()
+      .toLocaleLowerCase("fr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (!normalizedQuery) return true;
+
+    const searchableContent = [
+      alert.title,
+      alert.description,
+      alert.step.title,
+      alert.step.process.title,
+    ]
+      .join(" ")
+      .toLocaleLowerCase("fr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    return searchableContent.includes(normalizedQuery);
   });
   return (
     <>
@@ -80,6 +103,20 @@ export default function AlertFrauds({
             </TabsList>
           </Tabs>
         </div>
+        <label className="relative block w-full lg:max-w-sm">
+          <span className="sr-only">Rechercher dans les signalements</span>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Rechercher un signalement…"
+            className="h-11 w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-sm text-brand-ink outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+          />
+        </label>
       </div>
       <div className="overflow-x-auto rounded-md border border-border bg-card">
       <table className="w-full min-w-3xl">
@@ -100,7 +137,9 @@ export default function AlertFrauds({
               >
                 {alerts.length === 0
                   ? "Aucun signalement pour le moment."
-                  : `Aucun signalement ${statusFilter === "pending" ? "en attente" : "approuvé"}.`}
+                  : searchQuery.trim()
+                    ? "Aucun signalement ne correspond à votre recherche."
+                    : `Aucun signalement ${statusFilter === "pending" ? "en attente" : "approuvé"}.`}
               </td>
             </tr>
           ) : (
