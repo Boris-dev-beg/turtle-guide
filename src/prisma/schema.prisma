@@ -25,6 +25,7 @@ enum AdminContentAction {
   CREATE
   UPDATE
   DELETE
+  MODERATE
 }
 
 enum InvitationStatus {

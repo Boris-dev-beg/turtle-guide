@@ -10,7 +10,7 @@ import {
 
 export async function moderateFraudAlert(input: unknown) {
   try {
-    await requireAdmin();
+    const { session } = await requireAdmin();
 
     const parsed = fraudAlertModerationSchema.safeParse(input);
     if (!parsed.success) {
@@ -20,7 +20,10 @@ export async function moderateFraudAlert(input: unknown) {
       };
     }
 
-    await fraudAlertsService.moderate(parsed.data.alertId, parsed.data.status);
+    await fraudAlertsService.moderate(parsed.data.alertId, parsed.data.status, {
+      id: session.user.id,
+      name: session.user.name,
+    });
     revalidatePath("/admin/fraud-alerts");
 
     return {

@@ -18,19 +18,40 @@ export class FraudAlertModerationError extends Error {
 
 export const fraudAlertsService = {
   /** Ne fait passer à une décision finale qu'un signalement encore en attente. */
-  async moderate(alertId: string, status: FraudAlertDecision) {
-    const result = await prisma.fraudAlert.updateMany({
-      where: { id: alertId, status: "PENDING" },
-      data: { status },
-    });
+  async moderate(
+    alertId: string,
+    status: FraudAlertDecision,
+    actor: { id: string; name: string },
+  ) {
+    return prisma.$transaction(async (transaction) => {
+      const alert = await transaction.fraudAlert.findUnique({
+        where: { id: alertId },
+        select: { title: true },
+      });
+      if (!alert) throw new FraudAlertModerationError("NOT_FOUND");
 
-    if (result.count === 1) return status;
+      const result = await transaction.fraudAlert.updateMany({
+        where: { id: alertId, status: "PENDING" },
+        data: { status },
+      });
+      if (result.count !== 1) throw new FraudAlertModerationError("NOT_PENDING");
 
-    const alert = await prisma.fraudAlert.findUnique({
-      where: { id: alertId },
-      select: { status: true },
+      await transaction.adminContentActivity.create({
+        data: {
+          action: "MODERATE",
+          entityType: "fraud_alert",
+          entityId: alertId,
+          entityName: alert.title,
+          summary:
+            status === "APPROVED"
+              ? "Signalement approuvé"
+              : "Signalement rejeté",
+          actorId: actor.id,
+          actorName: actor.name,
+        },
+      });
+
+      return status;
     });
-    if (!alert) throw new FraudAlertModerationError("NOT_FOUND");
-    throw new FraudAlertModerationError("NOT_PENDING");
   },
 };

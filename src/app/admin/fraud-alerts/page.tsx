@@ -24,6 +24,21 @@ export default async function page() {
     },
     orderBy: { publicationDate: "desc" },
   });
+  const moderationHistory = await prisma.adminContentActivity.findMany({
+    where: {
+      entityType: "fraud_alert",
+      entityId: { in: alerts.map((alert) => alert.id) },
+    },
+    select: {
+      id: true,
+      entityId: true,
+      action: true,
+      summary: true,
+      actorName: true,
+      occurredAt: true,
+    },
+    orderBy: { occurredAt: "desc" },
+  });
 
   return (
     <SectionLayout
@@ -39,7 +54,7 @@ export default async function page() {
         </button>
       }
     >
-      <AlertFrauds alerts={alerts} />
+      <AlertFrauds alerts={alerts} moderationHistory={moderationHistory} />
     </SectionLayout>
   );
 }

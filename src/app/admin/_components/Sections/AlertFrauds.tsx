@@ -14,6 +14,7 @@ import {
   Check,
   CircleCheck,
   FileText,
+  History,
   Search,
   ShieldAlert,
   X,
@@ -38,10 +39,21 @@ type AlertForModeration = {
   };
 };
 
+type ModerationHistoryEntry = {
+  id: string;
+  entityId: string | null;
+  action: "CREATE" | "UPDATE" | "DELETE" | "MODERATE";
+  summary: string | null;
+  actorName: string;
+  occurredAt: Date;
+};
+
 export default function AlertFrauds({
   alerts,
+  moderationHistory,
 }: {
   alerts: AlertForModeration[];
+  moderationHistory: ModerationHistoryEntry[];
 }) {
   const [statusFilter, setStatusFilter] = useState<
     "all" | "pending" | "approved" | "rejected"
@@ -376,6 +388,38 @@ export default function AlertFrauds({
                     ))}
                   </ul>
                 </div>
+              )}
+            </section>
+
+            <section className="space-y-3 rounded-md border border-border p-4">
+              <div className="flex items-center gap-2">
+                <History className="size-4 text-brand-green" aria-hidden="true" />
+                <h3 className="font-semibold text-brand-ink">
+                  Historique de modération
+                </h3>
+              </div>
+              {moderationHistory.filter((entry) => entry.entityId === selectedAlert.id).length === 0 ? (
+                <p className="text-sm text-brand-ink-muted">
+                  Aucune décision de modération n’a encore été enregistrée.
+                </p>
+              ) : (
+                <ol className="space-y-3">
+                  {moderationHistory
+                    .filter((entry) => entry.entityId === selectedAlert.id)
+                    .map((entry) => (
+                      <li key={entry.id} className="border-l-2 border-brand-green/40 pl-3">
+                        <p className="text-sm font-medium text-brand-ink">
+                          {entry.summary ?? "Décision de modération"}
+                        </p>
+                        <p className="mt-1 text-xs text-brand-ink-muted">
+                          Par {entry.actorName} · {new Intl.DateTimeFormat("fr-FR", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(entry.occurredAt)}
+                        </p>
+                      </li>
+                    ))}
+                </ol>
               )}
             </section>
 

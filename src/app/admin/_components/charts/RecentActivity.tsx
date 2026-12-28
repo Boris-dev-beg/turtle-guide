@@ -57,10 +57,10 @@ export default function RecentActivity({
           Activité récente
         </h2>
         <Link
-          href="/admin/fraud-alerts"
+          href="/admin/stats?tab=activity"
           className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand-green hover:text-brand-green-dark"
         >
-          Alertes
+          Voir tout
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>

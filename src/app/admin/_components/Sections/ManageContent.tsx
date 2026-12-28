@@ -1,6 +1,7 @@
 import type { ContentMetric } from "../../types/types";
 import ContentCard from "../Cards/ContentCard";
-import { CalendarClock, FilePlus2, Pencil, Trash2 } from "lucide-react";
+import { CalendarClock, FilePlus2, Pencil, ShieldCheck, Trash2, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 const actionPresentation = {
   CREATE: {
@@ -18,6 +19,11 @@ const actionPresentation = {
     Icon: Trash2,
     style: "bg-rose-100 text-rose-800",
   },
+  MODERATE: {
+    label: "Modération",
+    Icon: ShieldCheck,
+    style: "bg-violet-100 text-violet-800",
+  },
 } as const;
 
 const contentTypeLabels: Record<string, string> = {
@@ -28,6 +34,7 @@ const contentTypeLabels: Record<string, string> = {
   question: "Question",
   answerOption: "Option de réponse",
   document: "Document",
+  fraud_alert: "Signalement de fraude",
 };
 
 const tabEntityTypes: Record<string, string[]> = {
@@ -76,6 +83,7 @@ export default function ManageContent({
         className="overflow-hidden rounded-md border border-border bg-card"
       >
         <div className="border-b border-border px-4 py-4 sm:px-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
             <CalendarClock
               className="mt-1 size-7 shrink-0 text-brand-green"
@@ -93,6 +101,14 @@ export default function ManageContent({
                 dans le journal d&apos;audit.
               </p>
             </div>
+          </div>
+          <Link
+            href="/admin/stats?tab=activity"
+            className="inline-flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-brand-green hover:text-brand-green-dark sm:self-center"
+          >
+            Voir le journal complet
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
           </div>
         </div>
 

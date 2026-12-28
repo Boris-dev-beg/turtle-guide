@@ -25,7 +25,7 @@ export type ContentMetric = {
   RecentActivities: RecentContentActivity[];
 };
 
-export type AdminContentAction = "CREATE" | "UPDATE" | "DELETE";
+export type AdminContentAction = "CREATE" | "UPDATE" | "DELETE" | "MODERATE";
 
 export type RecentContentActivity = {
   id: string;
@@ -63,6 +63,38 @@ export type AdminDashboardData = {
   topProcedures: DashboardBreakdownItem[];
   topCities: DashboardBreakdownItem[];
   recentActivity: DashboardActivity[];
+};
+
+export type AdminActivityLogItem = {
+  id: string;
+  kind: "folder" | "purchase" | "fraud" | "admin";
+  title: string;
+  detail: string;
+  actor: string;
+  occurredAt: string;
+};
+
+export type AdminTransactionRow = {
+  id: string;
+  reference: string;
+  amount: number;
+  paymentMethod: string | null;
+  status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED";
+  date: string;
+  kind: "Achat de document" | "Don";
+  description: string;
+  customer: string;
+};
+
+export type AdminTransactionData = {
+  rows: AdminTransactionRow[];
+  totals: {
+    count: number;
+    amount: number;
+    successCount: number;
+    pendingCount: number;
+    failedCount: number;
+  };
 };
 
 export type EditableStep = AdminProcessRow["steps"][number];

@@ -26,6 +26,8 @@ import {
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { DashboardActivity } from "../../types/types";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const dashboardTableFeatures = tableFeatures({
   columnFilteringFeature,
@@ -147,6 +149,13 @@ export default function ActivityTable({
             Dossiers créés, achats confirmés et alertes reçues
           </p>
         </div>
+        <Link
+          href="/admin/stats?tab=activity"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 text-sm font-semibold text-brand-green hover:text-brand-green-dark"
+        >
+          Voir toutes les activités
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
         <label className="relative block w-full sm:max-w-56">
           <span className="sr-only">Rechercher dans les activités</span>
           <Search

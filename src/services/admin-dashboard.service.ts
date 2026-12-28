@@ -1,4 +1,10 @@
-import { AdminDashboardData, DashboardActivity, DashboardPeriod } from "@/app/admin/types/types";
+import {
+  AdminActivityLogItem,
+  AdminDashboardData,
+  AdminTransactionData,
+  DashboardActivity,
+  DashboardPeriod,
+} from "@/app/admin/types/types";
 import { prisma } from "@/lib/prisma";
 
 /** Retourne minuit UTC pour agréger les événements sur des journées cohérentes entre serveurs. */
@@ -261,5 +267,173 @@ export async function getAdminDashboardData(
     topProcedures,
     topCities,
     recentActivity,
+  };
+}
+
+/** Combine les événements de la plateforme avec les actions enregistrées dans le journal d'audit admin. */
+export async function getAdminActivityLog(): Promise<AdminActivityLogItem[]> {
+  const [audit, folders, alerts, purchases] = await Promise.all([
+    prisma.adminContentActivity.findMany({
+      orderBy: { occurredAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        action: true,
+        entityType: true,
+        entityName: true,
+        summary: true,
+        actorName: true,
+        occurredAt: true,
+      },
+    }),
+    prisma.folder.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        createdAt: true,
+        user: { select: { name: true } },
+        procedure: { select: { title: true } },
+      },
+    }),
+    prisma.fraudAlert.findMany({
+      orderBy: { publicationDate: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        title: true,
+        publicationDate: true,
+        step: { select: { title: true } },
+      },
+    }),
+    prisma.documentPurchase.findMany({
+      where: { transactions: { some: { status: "SUCCESS" } } },
+      orderBy: { purchaseDate: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        purchaseDate: true,
+        user: { select: { name: true } },
+        document: { select: { name: true } },
+      },
+    }),
+  ]);
+
+  const actionLabels = {
+    CREATE: "Ajout",
+    UPDATE: "Modification",
+    DELETE: "Suppression",
+    MODERATE: "Modération",
+  } as const;
+  const contentTypeLabels: Record<string, string> = {
+    category: "Catégorie",
+    procedure: "Procédure",
+    process: "Démarche",
+    step: "Étape",
+    question: "Question",
+    answerOption: "Option de réponse",
+    document: "Document",
+    fraud_alert: "Signalement",
+  };
+
+  return [
+    ...audit.map((entry) => ({
+      id: `admin-${entry.id}`,
+      kind: "admin" as const,
+      title: `${actionLabels[entry.action]} · ${contentTypeLabels[entry.entityType] ?? entry.entityType}`,
+      detail: `${entry.entityName}${entry.summary ? ` · ${entry.summary}` : ""}`,
+      actor: entry.actorName,
+      occurredAt: entry.occurredAt.toISOString(),
+    })),
+    ...folders.map((folder) => ({
+      id: `folder-${folder.id}`,
+      kind: "folder" as const,
+      title: "Dossier créé",
+      detail: folder.procedure.title,
+      actor: folder.user.name,
+      occurredAt: folder.createdAt.toISOString(),
+    })),
+    ...alerts.map((alert) => ({
+      id: `fraud-${alert.id}`,
+      kind: "fraud" as const,
+      title: "Signalement reçu",
+      detail: `${alert.title} · Étape : ${alert.step.title}`,
+      actor: "Utilisateur",
+      occurredAt: alert.publicationDate.toISOString(),
+    })),
+    ...purchases.map((purchase) => ({
+      id: `purchase-${purchase.id}`,
+      kind: "purchase" as const,
+      title: "Achat confirmé",
+      detail: purchase.document.name,
+      actor: purchase.user.name,
+      occurredAt: purchase.purchaseDate.toISOString(),
+    })),
+  ]
+    .sort((first, second) => second.occurredAt.localeCompare(first.occurredAt))
+    .slice(0, 200);
+}
+
+/** Retourne les transactions et les totaux par état pour l'onglet statistique dédié. */
+export async function getAdminTransactionData(): Promise<AdminTransactionData> {
+  const [transactions, grouped] = await Promise.all([
+    prisma.transaction.findMany({
+      orderBy: { date: "desc" },
+      take: 200,
+      select: {
+        id: true,
+        reference: true,
+        amount: true,
+        paymentMethod: true,
+        status: true,
+        date: true,
+        documentPurchase: {
+          select: {
+            user: { select: { name: true } },
+            document: { select: { name: true } },
+          },
+        },
+        donation: { select: { user: { select: { name: true } } } },
+      },
+    }),
+    prisma.transaction.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const byStatus = new Map(grouped.map((row) => [row.status, row]));
+  const totalAmount = grouped.reduce(
+    (sum, row) => sum + Number(row._sum.amount ?? 0),
+    0,
+  );
+
+  return {
+    rows: transactions.map((transaction) => {
+      const purchase = transaction.documentPurchase;
+      const donation = transaction.donation;
+      return {
+        id: transaction.id,
+        reference: transaction.reference,
+        amount: Number(transaction.amount),
+        paymentMethod: transaction.paymentMethod,
+        status: transaction.status,
+        date: transaction.date.toISOString(),
+        kind: purchase ? ("Achat de document" as const) : ("Don" as const),
+        description: purchase?.document.name ?? "Don à TurtleGuide",
+        customer:
+          purchase?.user.name ?? donation?.user?.name ?? "Utilisateur anonyme",
+      };
+    }),
+    totals: {
+      count: grouped.reduce((sum, row) => sum + row._count._all, 0),
+      amount: totalAmount,
+      successCount: byStatus.get("SUCCESS")?._count._all ?? 0,
+      pendingCount:
+        (byStatus.get("INITIATED")?._count._all ?? 0) +
+        (byStatus.get("PENDING")?._count._all ?? 0),
+      failedCount: byStatus.get("FAILED")?._count._all ?? 0,
+    },
   };
 }
