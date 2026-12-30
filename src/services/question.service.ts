@@ -7,8 +7,10 @@ export const questionServices = {
       where: {
         procedureId,
       },
+      orderBy: { createdAt: "asc" },
       include: {
         options: true,
+        procedure: { select: { title: true, legalBasis: true } },
       },
     });
   },
@@ -19,8 +21,10 @@ export const questionServices = {
       where: {
         procedureId,
       },
+      orderBy: { createdAt: "asc" },
       include: {
         options: true,
+        procedure: { select: { title: true, legalBasis: true } },
       },
     });
   },
@@ -33,6 +37,7 @@ export const questionServices = {
       },
       include: {
         options: true,
+        procedure: { select: { title: true, legalBasis: true } },
       },
     });
   },

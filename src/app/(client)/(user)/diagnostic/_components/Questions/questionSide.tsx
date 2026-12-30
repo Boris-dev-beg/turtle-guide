@@ -7,13 +7,51 @@ import {
   ArrowUpRightFromSquare,
   Check,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QuestionsSkeleton } from "../cards/Skeleton";
 import { CurrentQuestionType } from "./QuestionTypes";
 import QuestionsHeader from "../cards/QuestionsHeader";
 import { toast } from "sonner";
+
+const OFFICIAL_PROCEDURE_URL = "https://servicepublic.gov.cm/en/";
+
+function getProcedureOfficialUrl(legalBasis: string) {
+  const urls = (legalBasis.match(/https?:\/\/[^\s;,<>]+/g) ?? [])
+    .map((url) => url.replace(/[.)]+$/, ""))
+    .filter((url) => {
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        return (
+          host === "canada.ca" ||
+          host.endsWith(".canada.ca") ||
+          host === "quebec.ca" ||
+          host.endsWith(".quebec.ca") ||
+          host === "justice.gc.ca" ||
+          host.endsWith(".justice.gc.ca") ||
+          host === "gov.cm" ||
+          host.endsWith(".gov.cm") ||
+          host === "passcam.cm" ||
+          host.endsWith(".passcam.cm") ||
+          host === "dgsn.cm" ||
+          host.endsWith(".dgsn.cm") ||
+          host === "teledeclaration-dgi.cm" ||
+          host.endsWith(".teledeclaration-dgi.cm")
+        );
+      } catch {
+        return false;
+      }
+    });
+
+  return (
+    urls.find((url) => {
+      const host = new URL(url).hostname.toLowerCase();
+      return host === "canada.ca" || host.endsWith(".canada.ca");
+    }) ??
+    urls[0] ??
+    OFFICIAL_PROCEDURE_URL
+  );
+}
 
 export const QuestionsSide = ({
   userId,
@@ -56,7 +94,7 @@ export const QuestionsSide = ({
         title: question.title,
         description: question.description,
         legalBasisLink: {
-          href: "/",
+          href: getProcedureOfficialUrl(question.procedure.legalBasis),
           label: "En savoir plus",
         },
         answer_options: question.options.map((option) => ({
@@ -133,13 +171,15 @@ export const QuestionsSide = ({
         </h1>
         <p className="text-muted-foreground leading-6 max-w-3xl">
           {currentQuestion.description}
-          <Link
+          <a
             className="text-primary hover:underline inline-flex items-center gap-1 font-semibold transition-colors"
             href={currentQuestion.legalBasisLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
           >
             {currentQuestion.legalBasisLink.label}
             <ArrowUpRightFromSquare className="size-3.5" />
-          </Link>
+          </a>
         </p>
       </div>
 
