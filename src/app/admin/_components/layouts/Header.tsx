@@ -35,7 +35,7 @@ export default function Header({
         aria-label="TurtleGuide — administration"
         className="flex flex-col min-w-0 shrink-0"
       >
-        <h1 className="font-bold text-xl">Trutle Guide</h1>
+        <h1 className="font-bold text-xl">TurtleGuide</h1>
         <span className="hidden border-l border-border pl-2 text-sm font-medium text-brand-ink-muted lg:block">
           Administration
         </span>

@@ -28,18 +28,15 @@ function createBlankDocumentHtml(documentName: string, requiresFiliation: boolea
           @page { size: A4; margin: 22mm 24mm; }
           * { box-sizing: border-box; }
           body { color: #172923; font: 12pt/1.65 Georgia, "Times New Roman", serif; }
-          .brand { color: #17624f; font: 700 10pt/1.3 Arial, sans-serif; letter-spacing: .08em; }
           .place-date { margin-top: 40px; text-align: right; }
           .recipient { margin: 34px 0 24px auto; max-width: 75%; text-align: right; font-weight: 700; }
           .subject { margin: 22px 0; font-weight: 700; }
           p { margin: 16px 0; text-align: justify; }
           .signature { margin: 48px 0 0 auto; width: 42%; text-align: center; }
           .signature-line { margin-top: 30px; border-top: 1px solid #53675f; padding-top: 8px; }
-          .notice { margin-top: 40px; border-top: 1px solid #c8d6cf; padding-top: 10px; color: #63736d; font: 9pt/1.45 Arial, sans-serif; }
         </style>
       </head>
       <body>
-        <div class="brand">TURTLEGUIDE · VOTRE GUIDE ADMINISTRATIF</div>
         <div class="place-date">Fait à ${blank}, le ${blank}</div>
         <div class="recipient">À l'attention de l'autorité administrative compétente</div>
         <div class="subject">Objet : Demande de ${escapeHtml(documentName)}</div>
@@ -47,7 +44,8 @@ function createBlankDocumentHtml(documentName: string, requiresFiliation: boolea
         <p>
           Je soussigné(e) <strong>${blank}</strong>, né(e) le ${blank} à ${blank},
           ${requiresFiliation ? `enfant de ${blank} et de ${blank},` : ""}
-          sollicite la délivrance de <strong>${escapeHtml(documentName)}</strong>.
+          souhaite soumettre une demande relative à <strong>${escapeHtml(documentName)}</strong>
+          et sollicite l'examen de mon dossier par vos services.
         </p>
         <p>Je vous prie de bien vouloir donner une suite favorable à ma demande et vous prie
           d'agréer, Madame, Monsieur, l'expression de ma considération distinguée.</p>
@@ -55,7 +53,6 @@ function createBlankDocumentHtml(documentName: string, requiresFiliation: boolea
           <div>Le / La demandeur(euse)</div>
           <div class="signature-line">${blank}</div>
         </div>
-        <div class="notice">Modèle à compléter avec vos informations avant dépôt auprès de l'administration compétente.</div>
       </body>
     </html>`;
 }
@@ -234,18 +231,15 @@ export async function POST(req: NextRequest) {
           @page { size: A4; margin: 22mm 24mm; }
           * { box-sizing: border-box; }
           body { color: #172923; font: 12pt/1.65 Georgia, "Times New Roman", serif; }
-          .brand { color: #17624f; font: 700 10pt/1.3 Arial, sans-serif; letter-spacing: .08em; }
           .place-date { margin-top: 40px; text-align: right; }
           .recipient { margin: 34px 0 24px auto; max-width: 75%; text-align: right; font-weight: 700; }
           .subject { margin: 22px 0; font-weight: 700; }
           p { margin: 16px 0; text-align: justify; }
           .signature { margin: 48px 0 0 auto; width: 42%; text-align: center; }
           .signature-line { margin-top: 30px; border-top: 1px solid #53675f; padding-top: 8px; }
-          .notice { margin-top: 40px; border-top: 1px solid #c8d6cf; padding-top: 10px; color: #63736d; font: 9pt/1.45 Arial, sans-serif; }
         </style>
       </head>
       <body>
-        <div class="brand">TURTLEGUIDE · VOTRE GUIDE ADMINISTRATIF</div>
         <div class="place-date">Fait à ${escapeHtml(location)}, le ${escapeHtml(currentDate)}</div>
         <div class="recipient">${escapeHtml(recipient)}</div>
         <div class="subject">Objet : ${escapeHtml(subject)}</div>
@@ -253,7 +247,8 @@ export async function POST(req: NextRequest) {
         <p>
           Je soussigné(e) <strong>${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</strong>,
           né(e) le ${escapeHtml(formatDate(data.birthDate))} à ${escapeHtml(data.birthPlace)},
-          ${filiation} sollicite la délivrance de <strong>${escapeHtml(document.name)}</strong>.
+          ${filiation} souhaite soumettre une demande relative à
+          <strong>${escapeHtml(document.name)}</strong> et sollicite l'examen de mon dossier par vos services.
         </p>
         <p>
           Cette demande est présentée dans le cadre de la démarche
@@ -267,10 +262,6 @@ export async function POST(req: NextRequest) {
         <div class="signature">
           <div>Le / La demandeur(euse)</div>
           <div class="signature-line">${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</div>
-        </div>
-        <div class="notice">
-          Projet de lettre préparé à partir des informations de votre dossier. Vérifiez les
-          pièces requises, le timbre éventuel et les consignes auprès de l'administration compétente avant dépôt.
         </div>
       </body>
     </html>`;

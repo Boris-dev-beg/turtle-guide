@@ -35,10 +35,20 @@ const diagnosticFolderInclude = {
 // ! Active folder status
 const ACTIVE_FOLDER_STATUSES = ["CREATED", "PENDING"] as const;
 
+function serializeLocation<T extends { latitude: unknown; longitude: unknown }>(
+  location: T,
+) {
+  return {
+    ...location,
+    latitude: location.latitude == null ? null : Number(location.latitude),
+    longitude: location.longitude == null ? null : Number(location.longitude),
+  };
+}
+
 export const FolderServices = {
   // ! Get all folder
   async getAll(userId: string) {
-    return await prisma.folder.findMany({
+    const folders = await prisma.folder.findMany({
       where: {
         userId: userId,
       },
@@ -52,6 +62,11 @@ export const FolderServices = {
         progression: true,
       },
     });
+
+    return folders.map((folder) => ({
+      ...folder,
+      location: folder.location ? serializeLocation(folder.location) : null,
+    }));
   },
 
   // ! Get or Create Folder
@@ -84,7 +99,12 @@ export const FolderServices = {
     if (activeFolder) {
       return {
         status: "EXISTING_ACTIVE" as const,
-        folder: activeFolder,
+        folder: {
+          ...activeFolder,
+          location: activeFolder.location
+            ? serializeLocation(activeFolder.location)
+            : null,
+        },
       };
     }
 
@@ -109,7 +129,12 @@ export const FolderServices = {
     if (previousFolder) {
       return {
         status: "EXISTING_COMPLETED" as const,
-        folder: previousFolder,
+        folder: {
+          ...previousFolder,
+          location: previousFolder.location
+            ? serializeLocation(previousFolder.location)
+            : null,
+        },
       };
     }
 
@@ -128,13 +153,18 @@ export const FolderServices = {
     // ? Then return it
     return {
       status: "CREATED" as const,
-      folder: newFolder,
+      folder: {
+        ...newFolder,
+        location: newFolder.location
+          ? serializeLocation(newFolder.location)
+          : null,
+      },
     };
   },
 
   // ! Get one folder
   async getOneFolder(id: string, userId: string) {
-    return await prisma.folder.findUnique({
+    const folder = await prisma.folder.findUnique({
       where: {
         id,
         userId,
@@ -193,6 +223,33 @@ export const FolderServices = {
         },
       },
     });
+
+    if (!folder) return null;
+
+    return {
+      ...folder,
+      location: folder.location ? serializeLocation(folder.location) : null,
+      process: folder.process
+        ? {
+            ...folder.process,
+            steps: folder.process.steps.map((step) => ({
+              ...step,
+              administrativeBody: step.administrativeBody
+                ? {
+                    ...step.administrativeBody,
+                    administrativeUnits:
+                      step.administrativeBody.administrativeUnits.map(
+                        (unit) => ({
+                          ...unit,
+                          location: serializeLocation(unit.location),
+                        }),
+                      ),
+                  }
+                : null,
+            })),
+          }
+        : null,
+    };
   },
 
   // ! Create folder
